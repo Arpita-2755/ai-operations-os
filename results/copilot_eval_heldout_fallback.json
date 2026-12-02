@@ -250,7 +250,8 @@
       "cited": true,
       "question": "Total sales over the past 2 weeks?",
       "answer": "Revenue for the last 14 days up to 2026-11-30 was INR 22,621,362 (-13.2% vs the previous 14 days) across 553 orders [T1].",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": true
     },
     {
       "id": "h-sales-q",
@@ -266,7 +267,8 @@
       "cited": false,
       "question": "How much did we sell this quarter?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": false
     },
     {
       "id": "h-sales-seg",
@@ -284,7 +286,9 @@
       "cited": true,
       "question": "Which customer segment is our biggest earner lately?",
       "answer": "Suppliers (lowest reliability first) [T1]:\n- SUP019 United Manufacturing S (synthetic): reliability 9.7/100 (unreliable), 4 of 4 open POs at risk, 4 overdue\n- SUP023 Orion Industries W (synthetic): reliability 30.7/100 (unreliable), 7 of 7 open POs at risk, 2 overdue\n- SUP008 Delta Supplies H (synthetic): reliability 43.7/100 (unreliable), 0 of 1 open POs at risk, 0 overdue\n- SUP003 Apex Supplies C (synthetic): reliability 44.7/100 (unreliable), 3 of 3 open POs at risk, 0 overdue\n- SUP014 Allied Supplies N (synthetic): reliability 45.6/100 (unreliable), 4 of 4 open POs at risk, 1 overdue",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": false,
+      "cited_normalized": true
     },
     {
       "id": "h-sales-skuorders",
@@ -302,7 +306,8 @@
       "cited": true,
       "question": "In the last month, how many orders included P0072?",
       "answer": "Revenue for the last 30 days up to 2026-11-30 was INR 3,191,087 (17.6% vs the previous 30 days) across 132 orders [T1].",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": true
     },
     {
       "id": "h-inv-prob",
@@ -318,7 +323,8 @@
       "cited": false,
       "question": "Stock-out probability for P0188?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": false
     },
     {
       "id": "h-inv-cover",
@@ -334,7 +340,8 @@
       "cited": false,
       "question": "For how many days will our stock of P0069 last?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": false
     },
     {
       "id": "h-inv-worry",
@@ -350,7 +357,9 @@
       "cited": false,
       "question": "Which items are we about to run short of?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": false,
+      "cited_normalized": false
     },
     {
       "id": "h-inv-ss",
@@ -368,7 +377,8 @@
       "cited": true,
       "question": "What safety stock do we hold for P0093?",
       "answer": "Inventory risk [T1]:\n- P0093 (Distribution Board - variant 8): stockout risk 89%, 56.0 on hand, ~8.4 days of cover, reorder point 124.8, suggested order 300.0 units",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": true
     },
     {
       "id": "h-churn-leave",
@@ -384,7 +394,8 @@
       "cited": false,
       "question": "Should I worry about customer C00117 leaving us?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": false
     },
     {
       "id": "h-churn-list",
@@ -400,7 +411,9 @@
       "cited": false,
       "question": "Which accounts look like they are going quiet?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": false,
+      "cited_normalized": false
     },
     {
       "id": "h-fc-1",
@@ -416,7 +429,8 @@
       "cited": false,
       "question": "Expected units of P0165 for the coming week?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": false
     },
     {
       "id": "h-fc-2",
@@ -431,7 +445,8 @@
       "cited": false,
       "question": "Demand outlook for P0050?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": false
     },
     {
       "id": "h-sup-worst",
@@ -449,7 +464,9 @@
       "cited": true,
       "question": "Who is our worst vendor for on-time delivery?",
       "answer": "Suppliers (lowest reliability first) [T1]:\n- SUP019 United Manufacturing S (synthetic): reliability 9.7/100 (unreliable), 4 of 4 open POs at risk, 4 overdue\n- SUP023 Orion Industries W (synthetic): reliability 30.7/100 (unreliable), 7 of 7 open POs at risk, 2 overdue\n- SUP008 Delta Supplies H (synthetic): reliability 43.7/100 (unreliable), 0 of 1 open POs at risk, 0 overdue\n- SUP003 Apex Supplies C (synthetic): reliability 44.7/100 (unreliable), 3 of 3 open POs at risk, 0 overdue\n- SUP014 Allied Supplies N (synthetic): reliability 45.6/100 (unreliable), 4 of 4 open POs at risk, 1 overdue",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-sup-best",
@@ -467,7 +484,8 @@
       "cited": true,
       "question": "How dependable is SUP011?",
       "answer": "Suppliers (lowest reliability first) [T1]:\n- SUP011 Atlas Supplies K (synthetic): reliability 95.3/100 (reliable), 0 of 3 open POs at risk, 0 overdue",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": true
     },
     {
       "id": "h-act",
@@ -484,7 +502,8 @@
       "cited": true,
       "question": "What needs my attention this morning?",
       "answer": "There are 135 open actions (excess_stock: 1, supplier_delay: 42, anomaly: 6, churn: 41, stockout: 45) [T1].\nTop priorities:\n- [churn] Aravali Constructions 0581 (synthetic) at risk of churning (99% in next 90 days) \u2014 next step: Account manager to call this week; review open quotes and pricing; log the outcome.\n- [churn] Sahyadri Fabricators 0429 (synthetic) at risk of churning (99% in next 90 days) \u2014 next step: Account manager to call this week; review open quotes and pricing; log the outcome.\n- [churn] Vindhya Projects 0411 (synthetic) at risk of churning (99% in next 90 days) \u2014 next step: Account manager to call this week; review open quotes and pricing; log the outcome.\n- [churn] Vindhya Enterprises 0274 (synthetic) at risk of churning (99% in next 90 days) \u2014 next step: Account manager to call this week; review open quotes and pricing; log the outcome.\n- [churn] Nilgiri Hardware 0120 (synthetic) at risk of churning (99% in next 90 days) \u2014 next step: Account manager to call this week; review open quotes and pricing; log the outcome.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": true
     },
     {
       "id": "h-anom",
@@ -501,7 +520,8 @@
       "cited": true,
       "question": "Any odd-looking invoices or entries recently?",
       "answer": "From INV-DE-26004.pdf (page 1) [T1]: \"TAX INVOICE INV-DE-26004 Seller: Shakti Industrial Supplies Pvt Ltd (SYNTHETIC DEMO) Invoice number: INV-DE-26004 Invoice date: 2026-08-07 Sales order: SO-DE-001612 Bill to: Aravali Electricals 0047 (synthetic) (customer code C00047) SKU Description Qty Unit price (INR) Amount (INR) P0002 Hex Bolt M10 - variant 4 19 148.77 2,826.63 P0072 Isolator Switch - variant 6 19 1,414.67 26,878.73 P0077 Cutting Fluid - variant 5 9 884.54 7,960.86 P0091 LED Flood 50W - variant 1 19 626.25 11,898.75 P0126 Street Light 60W - variant 6 3 547.31 1,641.93 P0145 Hex Bolt M8 - variant 8 21 252.25 5,297.25\"\nOther relevant documents: AGREEMENT-SUP004.pdf, AGREEMENT-SUP013.pdf, NOTE-supplier-message-1.pdf.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "cited_normalized": true
     },
     {
       "id": "h-doc-returns",
@@ -519,7 +539,9 @@
       "cited": true,
       "question": "What does the returns policy say about restocking fees?",
       "answer": "From POLICY-returns.pdf (page 1) [T1]: \"Customer Returns Policy ... 2. A restocking fee of 10% applies to returns of non-defective goods.\"\nOther relevant documents: AGREEMENT-SUP002.pdf, AGREEMENT-SUP004.pdf, AGREEMENT-SUP013.pdf.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-doc-moq",
@@ -537,7 +559,9 @@
       "cited": true,
       "question": "How long do suppliers have to deliver under our agreement with SUP005?",
       "answer": "From AGREEMENT-SUP005.pdf (page 1) [T1]: \"SUPPLY AGREEMENT - SUP005 This supply agreement is made between Shakti Industrial Supplies Pvt Ltd (SYNTHETIC DEMO) (the Buyer) and Precision Supplies E (synthetic) (supplier code SUP005). ... 1. Lead time. The Supplier commits to deliver within 10 calendar days of the purchase order date.\"\nOther relevant documents: AGREEMENT-SUP008.pdf, AGREEMENT-SUP009.pdf, AGREEMENT-SUP015.pdf.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-doc-newcust",
@@ -553,7 +577,9 @@
       "cited": false,
       "question": "How much credit do we give a brand-new customer?",
       "answer": "I don't have enough information to answer that. Try asking about sales, stockout risk, customer churn, supplier delays, forecasts, anomalies, open actions or your documents.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": false,
+      "cited_normalized": false
     },
     {
       "id": "h-doc-count",
@@ -571,7 +597,9 @@
       "cited": true,
       "question": "How frequently do we do full physical stock counts?",
       "answer": "From POLICY-inventory.pdf (page 1) [T1]: \"3. Stock with more than 120 days of cover is reviewed monthly for promotion or transfer. ... 4. Physical stock counts are performed quarterly; cycle counts weekly for the top 20 SKUs.\"\nOther relevant documents: AGREEMENT-SUP025.pdf, INV-DE-26073.pdf, NOTE-supplier-message-3.pdf.",
-      "fallback_reason": "fallback requested"
+      "fallback_reason": "fallback requested",
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-refuse-0",
@@ -624,5 +652,14 @@
       "fallback_reason": null
     }
   ],
-  "question_set": "heldout"
+  "question_set": "heldout",
+  "document_answer_contains_expected_normalized": {
+    "rate": 0.75,
+    "n": 4
+  },
+  "grounded_citation_rate_normalized": {
+    "rate": 0.55,
+    "n": 20
+  },
+  "rescored_at": "2026-12-02T22:57:09+00:00"
 }
