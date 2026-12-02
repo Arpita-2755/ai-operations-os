@@ -48,6 +48,9 @@ def main() -> None:
     (OUT / "results").mkdir(exist_ok=True)
     for f in (ROOT / "results").glob("*.json"):  # measured metrics served by /models (small files)
         shutil.copy(f, OUT / "results" / f.name)
+    model_src = ROOT / ".fastembed_cache"
+    if model_src.exists():  # bundle the embedding model so cold starts need no download
+        shutil.copytree(model_src, OUT / "models" / "fastembed", ignore=shutil.ignore_patterns("*.lock", ".locks"))
     shutil.copy(ROOT / "apps/api/alembic.ini", OUT / "alembic.ini")
     shutil.copy(ROOT / "apps/api/requirements.txt", OUT / "requirements.txt")
     (OUT / "index.py").write_text(INDEX, encoding="utf-8")
