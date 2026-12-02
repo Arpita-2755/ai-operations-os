@@ -14,7 +14,7 @@ pytestmark = pytest.mark.db
 @pytest.fixture(scope="module")
 def seeded(two_tenants):
     from app.db import tenant_session
-    from app.models import ActionItem, Customer, Prediction
+    from app.models import ActionItem, Customer, Prediction, Product
 
     tid = two_tenants["alpha"]["tenant_id"]
     ts = datetime(2026, 11, 30, tzinfo=UTC)
@@ -22,6 +22,7 @@ def seeded(two_tenants):
     ids = {}
     with tenant_session(tid) as db:
         db.add(Customer(tenant_id=tid, code="C-T1", name="Test customer (synthetic)"))
+        db.add(Product(tenant_id=tid, sku="SKU-alpha-F", name="forecast test product", unit_price=5))
         db.add_all(
             [
                 Prediction(
@@ -49,7 +50,7 @@ def seeded(two_tenants):
                 Prediction(
                     kind="forecast",
                     entity_type="product",
-                    entity_id="SKU-alpha-1",
+                    entity_id="SKU-alpha-F",
                     value=40,
                     lower=30,
                     upper=55,
@@ -100,7 +101,7 @@ def test_role_permissions_on_intelligence(client, seeded) -> None:
 
 def test_forecast_series_and_unknown_sku(client, seeded) -> None:
     h = auth_headers(client, "owner@alpha.example.com")
-    r = client.get("/forecasts/SKU-alpha-1", headers=h)
+    r = client.get("/forecasts/SKU-alpha-F", headers=h)
     assert r.status_code == 200 and r.json()["forecast"][0]["upper"] == 55
     assert client.get("/forecasts/NOPE", headers=h).status_code == 404
 

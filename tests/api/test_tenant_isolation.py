@@ -42,7 +42,7 @@ def test_tenant_sees_only_own_rows(two_tenants, products) -> None:
     with tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
         skus = {p.sku for p in db.execute(select(Product)).scalars()}
         emails = {u.email for u in db.execute(select(User)).scalars()}
-    assert skus == {"SKU-alpha-1"}
+    assert "SKU-alpha-1" in skus and all(k.startswith("SKU-alpha") for k in skus)
     assert emails and all(e.endswith("@alpha.example.com") for e in emails)
 
 
@@ -144,7 +144,11 @@ def test_audit_log_is_append_only(two_tenants) -> None:
 def test_api_kpis_are_tenant_scoped(client, two_tenants, products) -> None:
     r = client.get("/analytics/kpis", headers=auth_headers(client, "owner@alpha.example.com"))
     assert r.status_code == 200
-    assert r.json()["products"] == 1  # beta's product is invisible
+    from app.db import tenant_session
+
+    with tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
+        own = db.execute(text("SELECT count(*) FROM products")).scalar()
+    assert r.json()["products"] == own  # only alpha's products are counted (beta's are invisible)
 
 
 def test_forged_token_for_other_tenant_is_rejected(client, two_tenants) -> None:
