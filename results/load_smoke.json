@@ -1,0 +1,61 @@
+{
+  "target": "https://aiops-api-phi.vercel.app",
+  "generated_at": "2026-12-02T22:41:34+00:00",
+  "script": "python tests/load/load_smoke.py",
+  "requests": 280,
+  "concurrency": 8,
+  "wall_seconds": 15.7,
+  "throughput_rps": 17.79,
+  "error_rate": 0.0,
+  "latency_ms": {
+    "p50": 423.9,
+    "p95": 546.6,
+    "max": 7068.3,
+    "mean": 441.6
+  },
+  "per_endpoint": {
+    "/health": {
+      "n": 40,
+      "p50": 250.7,
+      "p95": 312.0,
+      "errors": 0
+    },
+    "/analytics/kpis": {
+      "n": 40,
+      "p50": 459.0,
+      "p95": 815.1,
+      "errors": 0
+    },
+    "/analytics/exceptions": {
+      "n": 40,
+      "p50": 436.7,
+      "p95": 548.4,
+      "errors": 0
+    },
+    "/inventory/risk?min_risk=0.5&limit=20": {
+      "n": 40,
+      "p50": 419.6,
+      "p95": 596.1,
+      "errors": 0
+    },
+    "/customers/risk?min_prob=0.3&limit=20": {
+      "n": 40,
+      "p50": 406.6,
+      "p95": 648.5,
+      "errors": 0
+    },
+    "/actions?limit=20": {
+      "n": 40,
+      "p50": 424.5,
+      "p95": 866.7,
+      "errors": 0
+    },
+    "/forecasts/P0072": {
+      "n": 40,
+      "p50": 432.8,
+      "p95": 462.2,
+      "errors": 0
+    }
+  },
+  "note": "Free-tier serverless (Vercel Hobby) + Neon free Postgres; small workload by design; warm instances."
+}

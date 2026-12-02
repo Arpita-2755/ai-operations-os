@@ -1,0 +1,25 @@
+# Local full stack (optional; Docker is not required for development - see RUNBOOK). Synthetic data only.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment: { POSTGRES_USER: aiops, POSTGRES_PASSWORD: aiops, POSTGRES_DB: aiops }
+    ports: ["5432:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U aiops"], interval: 5s, retries: 10 }
+  api:
+    build: { context: ., dockerfile: infra/Dockerfile.api }
+    environment:
+      DATABASE_URL: postgresql+psycopg://aiops:aiops@db:5432/aiops
+      JWT_SECRET: local-dev-secret-change-me-0123456789
+      ALLOWED_ORIGINS: http://localhost:3000
+      LLM_MODE: ${LLM_MODE:-auto}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    ports: ["7860:7860"]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- -H 0.0.0.0"
+    environment: { NEXT_PUBLIC_API_URL: "http://localhost:7860" }
+    volumes: ["./apps/web:/app"]
+    ports: ["3000:3000"]
+    depends_on: [api]

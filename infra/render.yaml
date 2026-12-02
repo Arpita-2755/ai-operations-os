@@ -1,0 +1,15 @@
+# Render Blueprint - FALLBACK host for the API (needs a human to connect GitHub in the Render dashboard; OPEN_ITEMS #6).
+services:
+  - type: web
+    name: aiops-api
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile.api
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - { key: DATABASE_URL, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ALLOWED_ORIGINS, value: "https://aiops-web-dun.vercel.app" }
+      - { key: LLM_API_KEY, sync: false }
+      - { key: LLM_BASE_URL, value: "https://api.groq.com/openai/v1" }
+      - { key: LLM_MODEL, value: "openai/gpt-oss-20b" }
