@@ -47,7 +47,8 @@ class FittedModel:
         return self.model.predict_proba(X[self.features])[:, 1]  # type: ignore[attr-defined]
 
     def proba(self, X: pd.DataFrame) -> np.ndarray:
-        return np.clip(self.calibrator.predict(self.raw_proba(X)), 0.0, 1.0)
+        # isotonic steps can output exactly 0 or 1; never show certainty the data cannot support
+        return np.clip(self.calibrator.predict(self.raw_proba(X)), 0.01, 0.99)
 
     def contributions(self, X: pd.DataFrame, top: int = 4) -> list[list[dict[str, object]]]:
         """Top contributing factors per row (log-odds contributions)."""
