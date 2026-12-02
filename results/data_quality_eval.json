@@ -1,0 +1,145 @@
+{
+  "synthetic": true,
+  "file": "data/samples/messy_sales.csv",
+  "rows_in": 3060,
+  "detected_entity": "sales",
+  "header_mapping_accuracy": 1.0,
+  "mapping": {
+    "order_no": "Invoice No.",
+    "customer_code": "Party Code",
+    "sku": "Item Code",
+    "quantity": "Qty",
+    "revenue": "Amount",
+    "order_date": "Inv Date",
+    "promo": "Scheme",
+    "unit_price": "Rate (Rs)"
+  },
+  "dq_report": {
+    "entity": "sales",
+    "rows_in": 3060,
+    "duplicates_dropped": 60,
+    "rows_accepted": 2501,
+    "rows_rejected": 499,
+    "dq_score": 92.9,
+    "components": {
+      "completeness": 0.9947,
+      "validity": 0.8337,
+      "uniqueness": 0.9804,
+      "consistency": 1.0
+    },
+    "coercions": {
+      "date format normalised": 438,
+      "currency symbol removed": 243,
+      "thousands separator removed": 192,
+      "unit 'dozen' converted x12": 15
+    },
+    "rejection_reasons": {
+      "unit_price: cannot parse": 108,
+      "order_date: cannot parse": 95,
+      "customer_code: unknown customer": 91,
+      "order_date: required value missing": 40,
+      "sku: required value missing": 37,
+      "quantity: required value missing": 34,
+      "quantity: value -3 below minimum 0": 11,
+      "quantity: value -6 below minimum 0": 7,
+      "quantity: value -4 below minimum 0": 7,
+      "quantity: value -11 below minimum 0": 6,
+      "quantity: value -5 below minimum 0": 5,
+      "quantity: value -7 below minimum 0": 4,
+      "quantity: value -2 below minimum 0": 4,
+      "quantity: value -12 below minimum 0": 4,
+      "quantity: value -1 below minimum 0": 4,
+      "quantity: value -26 below minimum 0": 4,
+      "quantity: value -18 below minimum 0": 3,
+      "quantity: value -13 below minimum 0": 3,
+      "quantity: value -17 below minimum 0": 3,
+      "quantity: value -15 below minimum 0": 2,
+      "quantity: value -22 below minimum 0": 2,
+      "quantity: value -8 below minimum 0": 2,
+      "quantity: value -9 below minimum 0": 2,
+      "quantity: value -23 below minimum 0": 2,
+      "quantity: value -55 below minimum 0": 1,
+      "quantity: value -41 below minimum 0": 1,
+      "quantity: value -56 below minimum 0": 1,
+      "quantity: value -16 below minimum 0": 1,
+      "quantity: value -37 below minimum 0": 1,
+      "quantity: value -31 below minimum 0": 1,
+      "quantity: value -35 below minimum 0": 1,
+      "quantity: value -10 below minimum 0": 1,
+      "quantity: value -27 below minimum 0": 1,
+      "quantity: value -46 below minimum 0": 1,
+      "quantity: value -30 below minimum 0": 1,
+      "quantity: value -25 below minimum 0": 1,
+      "quantity: value -63 below minimum 0": 1,
+      "quantity: value -60 below minimum 0": 1,
+      "quantity: value -43 below minimum 0": 1,
+      "quantity: value -29 below minimum 0": 1,
+      "quantity: value -36 below minimum 0": 1,
+      "quantity: value -40 below minimum 0": 1,
+      "quantity: value -21 below minimum 0": 1
+    },
+    "inconsistent_rows_flagged": 0,
+    "date_order": {
+      "order_date": "day-first"
+    },
+    "formula": "100*(0.30*completeness + 0.40*validity + 0.15*uniqueness + 0.15*consistency)"
+  },
+  "per_issue": {
+    "bad_date": {
+      "rows": 95,
+      "handled_correctly": 1.0
+    },
+    "clean": {
+      "rows": 1382,
+      "handled_correctly": 1.0
+    },
+    "currency_string": {
+      "rows": 243,
+      "handled_correctly": 1.0
+    },
+    "date_ddmmyyyy": {
+      "rows": 228,
+      "handled_correctly": 1.0
+    },
+    "date_text_month": {
+      "rows": 210,
+      "handled_correctly": 1.0
+    },
+    "dozen_unit": {
+      "rows": 15,
+      "handled_correctly": 1.0
+    },
+    "duplicate_row": {
+      "rows": 60,
+      "handled_correctly": 1.0
+    },
+    "missing_required": {
+      "rows": 111,
+      "handled_correctly": 1.0
+    },
+    "negative_qty": {
+      "rows": 94,
+      "handled_correctly": 1.0
+    },
+    "text_in_number": {
+      "rows": 108,
+      "handled_correctly": 1.0
+    },
+    "thousands_sep": {
+      "rows": 213,
+      "handled_correctly": 1.0
+    },
+    "unknown_customer": {
+      "rows": 91,
+      "handled_correctly": 1.0
+    },
+    "whitespace_case": {
+      "rows": 210,
+      "handled_correctly": 1.0
+    }
+  },
+  "fatal_issue_recall": 1.0,
+  "false_rejection_rate_clean_rows": 0.0,
+  "value_accuracy_accepted_rows": 1.0,
+  "method": "Issues injected into 3,000 clean synthetic sales lines + 60 exact duplicates; ground truth per row."
+}
