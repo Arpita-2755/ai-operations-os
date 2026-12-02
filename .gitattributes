@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.pdf binary
+*.pptx binary
+*.docx binary
+*.doc binary
+*.zip binary
+*.png binary
+*.pkl binary
+*.joblib binary
