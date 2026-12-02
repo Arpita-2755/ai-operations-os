@@ -45,6 +45,9 @@ def main() -> None:
     for src, dst in PACKAGES.items():
         if (ROOT / src).exists():
             shutil.copytree(ROOT / src, OUT / dst, ignore=IGNORE)
+    (OUT / "results").mkdir(exist_ok=True)
+    for f in (ROOT / "results").glob("*.json"):  # measured metrics served by /models (small files)
+        shutil.copy(f, OUT / "results" / f.name)
     shutil.copy(ROOT / "apps/api/alembic.ini", OUT / "alembic.ini")
     shutil.copy(ROOT / "apps/api/requirements.txt", OUT / "requirements.txt")
     (OUT / "index.py").write_text(INDEX, encoding="utf-8")

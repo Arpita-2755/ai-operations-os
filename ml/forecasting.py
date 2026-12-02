@@ -20,8 +20,18 @@ from ml.data import TenantFrames
 from ml.features import FORECAST_FEATURES, forecast_design, weekly_demand, weekly_promo
 
 SEED = 42
-LGB_PARAMS = dict(n_estimators=400, learning_rate=0.04, num_leaves=31, min_child_samples=20, subsample=0.8,
-                  subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0, random_state=SEED, verbose=-1)
+LGB_PARAMS = dict(
+    n_estimators=400,
+    learning_rate=0.04,
+    num_leaves=31,
+    min_child_samples=20,
+    subsample=0.8,
+    subsample_freq=1,
+    colsample_bytree=0.8,
+    reg_lambda=1.0,
+    random_state=SEED,
+    verbose=-1,
+)
 HORIZONS = (1, 2, 3, 4)
 
 
@@ -41,7 +51,9 @@ def _ets_forecast(history: np.ndarray, steps: int) -> np.ndarray:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
-            fit = ExponentialSmoothing(history + 1e-3, trend="add", damped_trend=True, initialization_method="estimated").fit()
+            fit = ExponentialSmoothing(
+                history + 1e-3, trend="add", damped_trend=True, initialization_method="estimated"
+            ).fit()
             return np.clip(fit.forecast(steps), 0, None)
         except (ValueError, np.linalg.LinAlgError):
             return np.full(steps, history[-13:].mean())
@@ -116,11 +128,18 @@ def rolling_origin_eval(tf: TenantFrames, n_origins: int = 4) -> dict[str, objec
         preds.append(test)
     allp = pd.concat(preds, ignore_index=True)
     y = allp.y.to_numpy()
-    models_cols = {"naive": "naive", "seasonal_naive": "seasonal_naive", "moving_avg_4": "moving_avg_4",
-                   "ets_damped_holt": "ets", "lightgbm_global": "yhat"}
+    models_cols = {
+        "naive": "naive",
+        "seasonal_naive": "seasonal_naive",
+        "moving_avg_4": "moving_avg_4",
+        "ets_damped_holt": "ets",
+        "lightgbm_global": "yhat",
+    }
     table = {name: metrics(y, allp[col].to_numpy()) for name, col in models_cols.items()}
-    by_h = {name: {int(h): metrics(g.y.to_numpy(), g[col].to_numpy())["WAPE"] for h, g in allp.groupby("horizon")}
-            for name, col in models_cols.items()}
+    by_h = {
+        name: {int(h): metrics(g.y.to_numpy(), g[col].to_numpy())["WAPE"] for h, g in allp.groupby("horizon")}
+        for name, col in models_cols.items()
+    }
     baselines = {k: v for k, v in table.items() if k != "lightgbm_global"}
     best_base = min(baselines, key=lambda k: baselines[k]["WAPE"])
     coverage = float(np.mean((y >= allp.lower) & (y <= allp.upper)))
@@ -136,8 +155,14 @@ def rolling_origin_eval(tf: TenantFrames, n_origins: int = 4) -> dict[str, objec
         "wape_by_horizon": by_h,
         "best_baseline": best_base,
         "lightgbm_vs_best_baseline_wape_improvement_pct": round(
-            100 * (table[best_base]["WAPE"] - table["lightgbm_global"]["WAPE"]) / table[best_base]["WAPE"], 2),
-        "interval": {"method": "LightGBM quantile (0.1/0.9) + conformal calibration (CQR, 4 weeks)", "nominal": 0.80, "empirical_coverage": round(coverage, 4), "mean_width_units": round(width, 3)},
+            100 * (table[best_base]["WAPE"] - table["lightgbm_global"]["WAPE"]) / table[best_base]["WAPE"], 2
+        ),
+        "interval": {
+            "method": "LightGBM quantile (0.1/0.9) + conformal calibration (CQR, 4 weeks)",
+            "nominal": 0.80,
+            "empirical_coverage": round(coverage, 4),
+            "mean_width_units": round(width, 3),
+        },
         "diebold_mariano": dm,
         "bootstrap_wape_difference": boot,
         "_predictions": allp,
@@ -152,8 +177,13 @@ def diebold_mariano(df: pd.DataFrame, a: str, b: str) -> dict[str, float]:
     dm = mean / np.sqrt(var / n) if var > 0 else 0.0
     hln = dm * np.sqrt((n + 1 - 2 + 0) / n)
     p = 2 * (1 - stats.t.cdf(abs(hln), df=n - 1))
-    return {"n_weeks": n, "mean_loss_diff": float(mean), "dm_stat": float(hln), "p_value": float(p),
-            "interpretation": "negative mean = first model has lower absolute error"}
+    return {
+        "n_weeks": n,
+        "mean_loss_diff": float(mean),
+        "dm_stat": float(hln),
+        "p_value": float(p),
+        "interpretation": "negative mean = first model has lower absolute error",
+    }
 
 
 def bootstrap_wape_diff(df: pd.DataFrame, a: str, b: str, n_boot: int = 2000) -> dict[str, float]:
@@ -167,8 +197,13 @@ def bootstrap_wape_diff(df: pd.DataFrame, a: str, b: str, n_boot: int = 2000) ->
         i = rng.integers(0, len(tot), len(tot))
         diffs.append((abs_a[i].sum() - abs_b[i].sum()) / max(tot[i].sum(), 1e-9))
     lo, hi = np.percentile(diffs, [2.5, 97.5])
-    return {"wape_diff_point": float((abs_a.sum() - abs_b.sum()) / tot.sum()), "ci95_low": float(lo),
-            "ci95_high": float(hi), "n_boot": n_boot, "resampling_unit": "SKU"}
+    return {
+        "wape_diff_point": float((abs_a.sum() - abs_b.sum()) / tot.sum()),
+        "ci95_low": float(lo),
+        "ci95_high": float(hi),
+        "n_boot": n_boot,
+        "resampling_unit": "SKU",
+    }
 
 
 def fit_production(tf: TenantFrames) -> tuple[dict[str, object], pd.DataFrame, pd.DataFrame]:

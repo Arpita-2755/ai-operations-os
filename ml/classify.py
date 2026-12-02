@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 
 import lightgbm as lgb
@@ -64,11 +65,16 @@ class FittedModel:
         out = []
         for i in range(len(Xf)):
             order = np.argsort(-np.abs(contrib[i]))[:top]
-            out.append([
-                {"feature": names[j], "value": _jsonable(Xf.iloc[i].get(names[j], None)) if names[j] in Xf else None,
-                 "contribution": round(float(contrib[i, j]), 4)}
-                for j in order
-            ])
+            out.append(
+                [
+                    {
+                        "feature": names[j],
+                        "value": _jsonable(Xf.iloc[i].get(names[j], None)) if names[j] in Xf else None,
+                        "contribution": round(float(contrib[i, j]), 4),
+                    }
+                    for j in order
+                ]
+            )
         return out
 
 
@@ -81,17 +87,28 @@ def _jsonable(v: object) -> object:
 
 
 def make_lr(numeric: list[str], categorical: list[str]) -> Pipeline:
-    pre = ColumnTransformer([
-        ("num", Pipeline([("sc", StandardScaler())]), numeric),
-        ("cat", OneHotEncoder(handle_unknown="ignore"), categorical),
-    ])
+    pre = ColumnTransformer(
+        [
+            ("num", Pipeline([("sc", StandardScaler())]), numeric),
+            ("cat", OneHotEncoder(handle_unknown="ignore"), categorical),
+        ]
+    )
     return Pipeline([("pre", pre), ("lr", LogisticRegression(max_iter=2000, C=1.0, class_weight="balanced"))])
 
 
 def make_lgb() -> lgb.LGBMClassifier:
-    return lgb.LGBMClassifier(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=25,
-                              subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0,
-                              random_state=SEED, verbose=-1)
+    return lgb.LGBMClassifier(
+        n_estimators=300,
+        learning_rate=0.03,
+        num_leaves=15,
+        min_child_samples=25,
+        subsample=0.8,
+        subsample_freq=1,
+        colsample_bytree=0.8,
+        reg_lambda=1.0,
+        random_state=SEED,
+        verbose=-1,
+    )
 
 
 def evaluate(y: np.ndarray, p: np.ndarray, threshold: float) -> dict[str, float]:
@@ -119,7 +136,11 @@ def best_threshold(y: np.ndarray, p: np.ndarray) -> float:
 
 
 def fit_and_compare(
-    train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame, features: list[str], categorical: list[str],
+    train: pd.DataFrame,
+    val: pd.DataFrame,
+    test: pd.DataFrame,
+    features: list[str],
+    categorical: list[str],
     target: str,
 ) -> tuple[dict[str, FittedModel], dict[str, dict[str, dict[str, float]]]]:
     numeric = [f for f in features if f not in categorical]
@@ -147,9 +168,15 @@ def fit_and_compare(
 def reliability_curve(y: np.ndarray, p: np.ndarray, bins: int = 10) -> list[dict[str, float]]:
     edges = np.linspace(0, 1, bins + 1)
     out = []
-    for lo, hi in zip(edges[:-1], edges[1:], strict=True):
+    for lo, hi in itertools.pairwise(edges):
         m = (p >= lo) & (p < hi if hi < 1 else p <= hi)
         if m.sum():
-            out.append({"bin": f"{lo:.1f}-{hi:.1f}", "n": int(m.sum()), "mean_pred": float(p[m].mean()),
-                        "observed": float(y[m].mean())})
+            out.append(
+                {
+                    "bin": f"{lo:.1f}-{hi:.1f}",
+                    "n": int(m.sum()),
+                    "mean_pred": float(p[m].mean()),
+                    "observed": float(y[m].mean()),
+                }
+            )
     return out

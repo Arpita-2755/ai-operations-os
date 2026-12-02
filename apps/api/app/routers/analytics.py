@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.deps import require, tenant_db
@@ -80,3 +80,137 @@ def kpis(window_days: int = Query(30, ge=7, le=365), db: Session = Depends(tenan
         products=products,
         customers=customers,
     )
+
+
+class TrendPoint(BaseModel):
+    week: date
+    revenue: float
+    units: float
+    orders: int
+    revenue_last_year: float | None
+
+
+@router.get("/trend", response_model=list[TrendPoint], dependencies=[Depends(require(Perm.VIEW_SALES))])
+def trend(weeks: int = Query(26, ge=4, le=104), db: Session = Depends(tenant_db)) -> list[TrendPoint]:
+    """Weekly revenue/units/orders for the last `weeks` weeks with the same week one year earlier."""
+    rows = db.execute(
+        text("""
+        WITH bounds AS (SELECT max(order_date) AS mx FROM sales),
+        w AS (
+          SELECT date_trunc('week', order_date)::date AS week, sum(revenue) AS revenue, sum(quantity) AS units,
+                 count(DISTINCT order_no) AS orders
+          FROM sales, bounds WHERE order_date > mx - (:weeks * 7 + 371) GROUP BY 1)
+        SELECT a.week, a.revenue, a.units, a.orders, b.revenue AS revenue_ly
+        FROM w a LEFT JOIN w b ON b.week = a.week - 364, bounds
+        WHERE a.week > mx - :weeks * 7 ORDER BY a.week"""),
+        {"weeks": weeks},
+    ).all()
+    return [
+        TrendPoint(
+            week=r[0],
+            revenue=round(r[1], 2),
+            units=round(r[2], 1),
+            orders=r[3],
+            revenue_last_year=round(r[4], 2) if r[4] is not None else None,
+        )
+        for r in rows
+    ]
+
+
+class Exceptions(BaseModel):
+    stockout_high: int
+    excess_stock: int
+    churn_high: int
+    supplier_late_or_overdue: int
+    anomalies: int
+    open_actions: int
+    data_timestamp: str | None
+    model_versions: dict[str, str]
+
+
+@router.get("/exceptions", response_model=Exceptions, dependencies=[Depends(require(Perm.VIEW_DASHBOARD))])
+def exceptions(db: Session = Depends(tenant_db)) -> Exceptions:
+    """Exception counters for the dashboard (from the latest stored predictions and open actions)."""
+    r = db.execute(
+        text("""
+        SELECT
+          count(*) FILTER (WHERE kind='stockout' AND value >= 0.5),
+          count(*) FILTER (WHERE kind='stockout' AND (supporting->>'excess_stock')::boolean),
+          count(*) FILTER (WHERE kind='churn' AND label='high'),
+          count(*) FILTER (WHERE kind='supplier_delay' AND label IN ('high','overdue')),
+          count(*) FILTER (WHERE kind='anomaly'),
+          max(data_timestamp)
+        FROM predictions""")
+    ).one()
+    versions = dict(db.execute(text("SELECT kind, max(model_version) FROM predictions GROUP BY kind")).all())
+    open_actions = db.execute(text("SELECT count(*) FROM action_items WHERE status='open'")).scalar_one()
+    return Exceptions(
+        stockout_high=r[0],
+        excess_stock=r[1],
+        churn_high=r[2],
+        supplier_late_or_overdue=r[3],
+        anomalies=r[4],
+        open_actions=open_actions,
+        data_timestamp=str(r[5].date()) if r[5] else None,
+        model_versions=versions,
+    )
+
+
+class TopRow(BaseModel):
+    key: str
+    label: str
+    revenue: float
+    revenue_prev: float
+    change_pct: float | None
+    units: float
+
+
+_DIMENSIONS = {
+    "product": ("p.sku", "p.name"),
+    "category": ("coalesce(p.category,'(none)')", "coalesce(p.category,'(none)')"),
+    "customer": ("c.code", "c.name"),
+    "region": ("coalesce(c.region,'(none)')", "coalesce(c.region,'(none)')"),
+    "segment": ("coalesce(c.segment,'(none)')", "coalesce(c.segment,'(none)')"),
+}
+
+
+@router.get("/top", response_model=list[TopRow], dependencies=[Depends(require(Perm.VIEW_SALES))])
+def top(
+    dimension: str = Query("product", pattern="^(product|category|customer|region|segment)$"),
+    window_days: int = Query(90, ge=7, le=365),
+    limit: int = Query(10, ge=1, le=100),
+    order: str = Query("revenue", pattern="^(revenue|decline)$"),
+    db: Session = Depends(tenant_db),
+) -> list[TopRow]:
+    """Drill-down: revenue by dimension for the window vs the previous window ('decline' = biggest drops)."""
+    key, label = _DIMENSIONS[dimension]  # whitelisted SQL fragments only
+    order_sql = "revenue DESC" if order == "revenue" else "(revenue - revenue_prev) ASC"
+    rows = db.execute(
+        text(f"""
+        WITH b AS (SELECT max(order_date) AS mx FROM sales)
+        SELECT {key} AS k, max({label}) AS l,
+          sum(s.revenue) FILTER (WHERE s.order_date > b.mx - :w) AS revenue,
+          coalesce(sum(s.revenue) FILTER (WHERE s.order_date <= b.mx - :w AND s.order_date > b.mx - 2 * :w), 0)
+            AS revenue_prev,
+          coalesce(sum(s.quantity) FILTER (WHERE s.order_date > b.mx - :w), 0) AS units
+        FROM sales s JOIN products p ON p.id = s.product_id JOIN customers c ON c.id = s.customer_id, b
+        WHERE s.order_date > b.mx - 2 * :w
+        GROUP BY 1 HAVING sum(s.revenue) FILTER (WHERE s.order_date > b.mx - :w) IS NOT NULL
+           OR :ord = 'decline'
+        ORDER BY {order_sql} NULLS LAST LIMIT :lim"""),  # noqa: S608 - fragments from fixed whitelist
+        {"w": window_days, "lim": limit, "ord": order},
+    ).all()
+    out = []
+    for k, lab, rev, prev, units in rows:
+        rev = float(rev or 0)
+        out.append(
+            TopRow(
+                key=str(k),
+                label=str(lab),
+                revenue=round(rev, 2),
+                revenue_prev=round(float(prev), 2),
+                change_pct=round((rev - prev) / prev * 100, 1) if prev else None,
+                units=round(float(units), 1),
+            )
+        )
+    return out

@@ -11,7 +11,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.config import get_settings
 from app.limiter import limiter
 from app.observability import RequestContextMiddleware, configure_logging, logger
-from app.routers import analytics, auth, health
+from app.routers import actions, admin, analytics, auth, health, intelligence
 
 
 def create_app() -> FastAPI:
@@ -48,7 +48,14 @@ def create_app() -> FastAPI:
         logger.exception("unhandled error", extra={"request_id": rid, "path": request.url.path})
         return JSONResponse({"detail": "Internal server error", "request_id": rid}, status_code=500)
 
-    for r in (health.router, auth.router, analytics.router):
+    for r in (
+        health.router,
+        auth.router,
+        analytics.router,
+        intelligence.router,
+        actions.router,
+        admin.router,
+    ):
         app.include_router(r)
     return app
 

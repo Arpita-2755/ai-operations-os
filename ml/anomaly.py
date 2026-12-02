@@ -54,10 +54,14 @@ def detect_lines(
 def explain_line(r: pd.Series) -> tuple[str, list[dict[str, object]]]:
     reasons, factors = [], []
     if r.flag_qty:
-        reasons.append(f"quantity {r.quantity:g} is {r.quantity / max(r.typical_qty, 1):.1f}x the typical line ({r.typical_qty:.0f})")
+        reasons.append(
+            f"quantity {r.quantity:g} is {r.quantity / max(r.typical_qty, 1):.1f}x the typical line ({r.typical_qty:.0f})"
+        )
         factors.append({"feature": "qty_robust_z", "value": round(float(r.qty_robust_z), 2)})
     if r.flag_price:
-        reasons.append(f"unit price {r.unit_price:g} is {r.price_ratio:.2f}x this SKU's median price this month")
+        reasons.append(
+            f"unit price {r.unit_price:g} is {r.price_ratio:.2f}x this SKU's median price this month"
+        )
         factors.append({"feature": "price_ratio", "value": round(float(r.price_ratio), 3)})
     if r.flag_iforest and not reasons:
         reasons.append("unusual combination of quantity, price and value (Isolation Forest)")
@@ -90,8 +94,15 @@ def _prf(pred: np.ndarray, y: np.ndarray) -> dict[str, float]:
     fn = int((~pred & y).sum())
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
-    return {"tp": tp, "fp": fp, "fn": fn, "precision": round(p, 4), "recall": round(r, 4),
-            "f1": round(2 * p * r / (p + r), 4) if p + r else 0.0, "flagged": tp + fp}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": round(p, 4),
+        "recall": round(r, 4),
+        "f1": round(2 * p * r / (p + r), 4) if p + r else 0.0,
+        "flagged": tp + fp,
+    }
 
 
 SPLIT = pd.Timestamp("2025-12-01")
@@ -108,9 +119,13 @@ def tune(sales: pd.DataFrame, labels: pd.DataFrame) -> dict[str, float]:
     feats = line_features(cal)
     y = np.array([(o, k) in key for o, k in zip(feats.order_no, feats.sku, strict=True)])
     best_z = max(Z_GRID, key=lambda z: _prf((feats.qty_robust_z > z).to_numpy(), y)["f1"])
-    best_b = max(BAND_GRID, key=lambda b: _prf(((feats.price_ratio > b) | (feats.price_ratio < 1 / b)).to_numpy(),
-                                                 y)["f1"])
-    best_c = max(CONT_GRID, key=lambda c: _prf(detect_lines(cal, c, best_z, best_b).flag_iforest.to_numpy(), y)["f1"])
+    best_b = max(
+        BAND_GRID,
+        key=lambda b: _prf(((feats.price_ratio > b) | (feats.price_ratio < 1 / b)).to_numpy(), y)["f1"],
+    )
+    best_c = max(
+        CONT_GRID, key=lambda c: _prf(detect_lines(cal, c, best_z, best_b).flag_iforest.to_numpy(), y)["f1"]
+    )
     return {"z_qty": best_z, "price_band": best_b, "contamination": best_c}
 
 
@@ -134,8 +149,17 @@ def evaluate(sales: pd.DataFrame, labels: pd.DataFrame) -> dict[str, object]:
             "combined_or": _prf(det.flag_any.to_numpy(), y),
         },
         "by_type_recall_combined": {
-            t: round(float(np.mean([(o, k) in set(zip(det.order_no[det.flag_any], det.sku[det.flag_any], strict=True))
-                                    for o, k in zip(g.order_no, g.sku, strict=True)])), 4)
+            t: round(
+                float(
+                    np.mean(
+                        [
+                            (o, k) in set(zip(det.order_no[det.flag_any], det.sku[det.flag_any], strict=True))
+                            for o, k in zip(g.order_no, g.sku, strict=True)
+                        ]
+                    )
+                ),
+                4,
+            )
             for t, g in lab.groupby("type")
         },
         "duplicate_entries": {

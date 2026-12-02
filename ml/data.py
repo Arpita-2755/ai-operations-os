@@ -21,7 +21,9 @@ class TenantFrames:
     suppliers: pd.DataFrame
     sales: pd.DataFrame  # order_no, order_date, customer_code, sku, quantity, unit_price, revenue, promo
     inventory: pd.DataFrame  # sku, snapshot_date, on_hand, on_order
-    purchase_orders: pd.DataFrame  # po_no, supplier_code, sku, order_date, expected_date, received_date, quantity
+    purchase_orders: (
+        pd.DataFrame
+    )  # po_no, supplier_code, sku, order_date, expected_date, received_date, quantity
     as_of: pd.Timestamp
     source: str
 
@@ -58,9 +60,8 @@ def from_csv(tenant: str = "demo", folder: Path | None = None) -> TenantFrames:
 
 
 def from_db(tenant_id: uuid.UUID) -> TenantFrames:
-    from sqlalchemy import text
-
     from app.db import tenant_session
+    from sqlalchemy import text
 
     q = {
         "products": """SELECT p.sku, p.name, p.category, p.unit, p.unit_price, p.unit_cost, s.code AS supplier_code,

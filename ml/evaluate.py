@@ -12,20 +12,19 @@ import argparse
 import json
 import time
 from datetime import UTC, datetime
-from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from sklearn.metrics import precision_recall_curve, roc_curve  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.metrics import precision_recall_curve, roc_curve
 
-from ml import anomaly, forecasting, inventory  # noqa: E402
-from ml.classify import fit_and_compare, reliability_curve  # noqa: E402
-from ml.data import ROOT, TenantFrames, from_csv  # noqa: E402
-from ml.features import (  # noqa: E402
+from ml import anomaly, forecasting, inventory
+from ml.classify import fit_and_compare, reliability_curve
+from ml.data import ROOT, TenantFrames, from_csv
+from ml.features import (
     CUSTOMER_FEATURES,
     FORECAST_FEATURES,
     SUPPLIER_FEATURES,
@@ -74,18 +73,25 @@ def run_forecast(tf: TenantFrames) -> pd.DataFrame:
     preds: pd.DataFrame = r.pop("_predictions")  # type: ignore[assignment]
     _write("forecast_evaluation", {**_meta(str(r["protocol"])), **r})
     # baseline-only file for the Data Science department deliverable
-    _write("forecast_baselines", {**_meta(str(r["protocol"])),
-                                  "metrics": {k: v for k, v in r["metrics"].items() if k != "lightgbm_global"}})  # type: ignore[union-attr]
+    _write(
+        "forecast_baselines",
+        {
+            **_meta(str(r["protocol"])),
+            "metrics": {k: v for k, v in r["metrics"].items() if k != "lightgbm_global"},
+        },
+    )  # type: ignore[union-attr]
     # figure: forecast vs actual for the 4 highest-volume SKUs (aggregate over horizons = h1 only)
     top = preds.groupby("sku").y.sum().nlargest(4).index
     weekly = weekly_demand(tf)
-    fig, axes = plt.subplots(2, 2, figsize=(11, 6.5), sharex=False)
+    _fig, axes = plt.subplots(2, 2, figsize=(11, 6.5), sharex=False)
     for ax, sku in zip(axes.ravel(), top, strict=True):
         hist = weekly[sku].iloc[-40:]
         ax.plot(hist.index, hist.to_numpy(), color="#64748b", lw=1.2, label="actual (weekly units)")
         p = preds[(preds.sku == sku) & (preds.horizon == 1)].sort_values("target_week")
         ax.plot(p.target_week, p.yhat, color="#4f46e5", lw=1.6, marker="o", ms=3, label="LightGBM h=1")
-        ax.fill_between(p.target_week, p.lower, p.upper, color="#4f46e5", alpha=0.15, label="80% interval (CQR)")
+        ax.fill_between(
+            p.target_week, p.lower, p.upper, color="#4f46e5", alpha=0.15, label="80% interval (CQR)"
+        )
         ax.plot(p.target_week, p.ets, color="#d97706", lw=1.2, ls="--", label="ETS baseline")
         ax.set_title(f"SKU {sku}", fontsize=10)
         ax.tick_params(labelsize=7)
@@ -129,15 +135,21 @@ def run_inventory(tf: TenantFrames) -> None:
     rule_m = cls_eval(y, rule, 0.5)
     rop_rule = (bt.on_hand <= bt.reorder_point).astype(float).to_numpy()
     rop_m = cls_eval(y, rop_rule, 0.5)
-    _write("inventory_risk_backtest", {
-        **_meta("weekly as-of dates over 20 weeks; label = labelled stockout day for the SKU in next 14 days; "
-                "forecasts from a model trained only on data before the backtest window"),
-        "n_sku_dates": len(bt), "positive_rate": float(y.mean()),
-        "probabilistic_risk_at_0.5": prob,
-        "rule_days_of_cover_lt_14": rule_m,
-        "rule_on_hand_below_reorder_point": rop_m,
-        "risk_calibration": reliability_curve(y, bt.stockout_risk.to_numpy()),
-    })
+    _write(
+        "inventory_risk_backtest",
+        {
+            **_meta(
+                "weekly as-of dates over 20 weeks; label = labelled stockout day for the SKU in next 14 days; "
+                "forecasts from a model trained only on data before the backtest window"
+            ),
+            "n_sku_dates": len(bt),
+            "positive_rate": float(y.mean()),
+            "probabilistic_risk_at_0.5": prob,
+            "rule_days_of_cover_lt_14": rule_m,
+            "rule_on_hand_below_reorder_point": rop_m,
+            "risk_calibration": reliability_curve(y, bt.stockout_risk.to_numpy()),
+        },
+    )
     fpr, tpr, _ = roc_curve(y, bt.stockout_risk)
     plt.figure(figsize=(4.6, 4))
     plt.plot(fpr, tpr, color="#4f46e5", label=f"risk model AUC={prob['roc_auc']:.3f}")
@@ -174,15 +186,24 @@ def run_churn(tf: TenantFrames) -> None:
     p = fm.proba(test)
     latent = pd.read_csv(GEN / "labels_churn.csv").set_index("customer_code")
     agree = test.index.to_series().map(latent.churned).fillna(False).astype(int)
-    _write("churn_evaluation", {
-        **_meta("label = no order in the 90 days after cutoff; active base = ordered within 180 days before cutoff; "
-                f"train cutoffs {CHURN_TRAIN}, validation {CHURN_VAL} (calibration + threshold), test {CHURN_TEST}"),
-        "n_train": len(train), "n_val": len(val), "n_test": len(test),
-        "models": report, "selected_model": best, "selection_rule": "highest test PR-AUC (reported, not tuned on test)",
-        "calibration_test": reliability_curve(test.churn.to_numpy(), p),
-        "label_vs_latent_churn_agreement": float((agree == test.churn).mean()),
-        "global_importance": _global_importance(fm, test),
-    })
+    _write(
+        "churn_evaluation",
+        {
+            **_meta(
+                "label = no order in the 90 days after cutoff; active base = ordered within 180 days before cutoff; "
+                f"train cutoffs {CHURN_TRAIN}, validation {CHURN_VAL} (calibration + threshold), test {CHURN_TEST}"
+            ),
+            "n_train": len(train),
+            "n_val": len(val),
+            "n_test": len(test),
+            "models": report,
+            "selected_model": best,
+            "selection_rule": "highest test PR-AUC (reported, not tuned on test)",
+            "calibration_test": reliability_curve(test.churn.to_numpy(), p),
+            "label_vs_latent_churn_agreement": float((agree == test.churn).mean()),
+            "global_importance": _global_importance(fm, test),
+        },
+    )
     _roc_pr_fig("churn", test.churn.to_numpy(), {n: f.proba(test) for n, f in fitted.items()})
 
 
@@ -208,17 +229,25 @@ def run_supplier(tf: TenantFrames) -> None:
     thr = best_threshold(val.late.to_numpy(), val.hist_late_rate.to_numpy())
     base = cls_eval(test.late.to_numpy(), test.hist_late_rate.to_numpy(), thr)
     lab = pd.read_csv(GEN / "labels_suppliers.csv").set_index("code")
-    _write("supplier_delay_evaluation", {
-        **_meta("unit = purchase order; label = received > expected + 2 days; features use only POs received before "
+    _write(
+        "supplier_delay_evaluation",
+        {
+            **_meta(
+                "unit = purchase order; label = received > expected + 2 days; features use only POs received before "
                 "the PO's order date; train orders 2025-01..2026-02, validation 2026-03..05, test 2026-06..09 "
-                "(received only; open POs excluded -> censoring limitation)"),
-        "n_train": len(train), "n_val": len(val), "n_test": len(test),
-        "models": report, "selected_model": best,
-        "baseline_historical_late_rate": base,
-        "calibration_test": reliability_curve(test.late.to_numpy(), fm.proba(test)),
-        "global_importance": _global_importance(fm, test),
-        "deteriorating_suppliers_ground_truth": lab[lab.deteriorating].index.tolist(),
-    })
+                "(received only; open POs excluded -> censoring limitation)"
+            ),
+            "n_train": len(train),
+            "n_val": len(val),
+            "n_test": len(test),
+            "models": report,
+            "selected_model": best,
+            "baseline_historical_late_rate": base,
+            "calibration_test": reliability_curve(test.late.to_numpy(), fm.proba(test)),
+            "global_importance": _global_importance(fm, test),
+            "deteriorating_suppliers_ground_truth": lab[lab.deteriorating].index.tolist(),
+        },
+    )
     _roc_pr_fig("supplier_delay", test.late.to_numpy(), {n: f.proba(test) for n, f in fitted.items()})
 
 
@@ -226,24 +255,28 @@ def run_supplier(tf: TenantFrames) -> None:
 def run_anomaly(tf: TenantFrames) -> None:
     labels = pd.read_csv(GEN / "labels_anomalies.csv")
     res = anomaly.evaluate(tf.sales, labels)
-    _write("anomaly_evaluation", {**_meta("all 24 months of sales lines; labels = injected spikes and price typos"),
-                                  **res})
+    _write(
+        "anomaly_evaluation",
+        {**_meta("all 24 months of sales lines; labels = injected spikes and price typos"), **res},
+    )
 
 
 # ------------------------------------------------------------------------------------------------ utils
-def _global_importance(fm, X: pd.DataFrame) -> list[dict[str, object]]:  # noqa: ANN001
+def _global_importance(fm, X: pd.DataFrame) -> list[dict[str, object]]:
     contrib = fm.contributions(X, top=50)
     agg: dict[str, float] = {}
     for row in contrib:
         for c in row:
             agg[str(c["feature"])] = agg.get(str(c["feature"]), 0.0) + abs(float(c["contribution"]))  # type: ignore[arg-type]
     total = len(contrib) or 1
-    return [{"feature": k, "mean_abs_contribution": round(v / total, 4)}
-            for k, v in sorted(agg.items(), key=lambda kv: -kv[1])[:12]]
+    return [
+        {"feature": k, "mean_abs_contribution": round(v / total, 4)}
+        for k, v in sorted(agg.items(), key=lambda kv: -kv[1])[:12]
+    ]
 
 
 def _roc_pr_fig(name: str, y: np.ndarray, probs: dict[str, np.ndarray]) -> None:
-    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.8))
+    _fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.8))
     for (n, p), col in zip(probs.items(), ["#d97706", "#4f46e5"], strict=False):
         fpr, tpr, _ = roc_curve(y, p)
         pr, rc, _ = precision_recall_curve(y, p)
@@ -263,14 +296,23 @@ def _roc_pr_fig(name: str, y: np.ndarray, probs: dict[str, np.ndarray]) -> None:
 
 
 def main() -> None:
+    import warnings
+
+    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    warnings.filterwarnings("ignore", category=FutureWarning)
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="forecast,inventory,churn,supplier,anomaly")
     args = ap.parse_args()
     tf = from_csv("demo")
     for step in args.only.split(","):
         t0 = time.time()
-        {"forecast": run_forecast, "inventory": run_inventory, "churn": run_churn, "supplier": run_supplier,
-         "anomaly": run_anomaly}[step](tf)
+        {
+            "forecast": run_forecast,
+            "inventory": run_inventory,
+            "churn": run_churn,
+            "supplier": run_supplier,
+            "anomaly": run_anomaly,
+        }[step](tf)
         print(f"{step} done in {time.time() - t0:.0f}s", flush=True)
 
 
