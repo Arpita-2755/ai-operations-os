@@ -1,0 +1,28 @@
+[project]
+name = "ai-operations-os"
+version = "0.1.0"
+description = "AI Operations OS - AI-powered operational intelligence platform for SMEs (capstone K4GC0307)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["notebooks", "apps/web", ".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "BLE", "SIM", "RUF"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "S311", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "BLE"]
+"scripts/**" = ["S603", "S607", "BLE001"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "apps/api"]
+testpaths = ["tests"]
+markers = ["slow: long-running", "db: needs a Postgres DATABASE_URL", "llm: calls the live LLM"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["apps/api/app", "data", "ml", "copilot"]
+omit = ["*/tests/*", "*/alembic/*"]
