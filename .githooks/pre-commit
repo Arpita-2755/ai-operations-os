@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Blocks commits containing secrets. Uses gitleaks if present, else scripts/secret_scan.py on staged files.
+set -e
+root="$(git rev-parse --show-toplevel)"
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+if command -v gitleaks >/dev/null 2>&1; then gitleaks protect --staged --no-banner --redact -c "$root/.gitleaks.toml" || exit 1; fi
+cd "$root" && echo "$files" | tr '\n' '\0' | xargs -0 python scripts/secret_scan.py >/dev/null || { python scripts/secret_scan.py $files; exit 1; }
