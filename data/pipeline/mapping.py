@@ -32,7 +32,7 @@ def read_table(content: bytes, filename: str) -> pd.DataFrame:
             raise FileFormatError("File extension is .xlsx but the content is not an Excel workbook")
         try:
             df = pd.read_excel(io.BytesIO(content), dtype=str, engine="openpyxl")
-        except Exception as exc:  # noqa: BLE001 - openpyxl raises many types
+        except Exception as exc:
             raise FileFormatError(f"Could not read Excel file: {type(exc).__name__}") from exc
     elif name.endswith((".csv", ".tsv", ".txt")):
         text = _decode(content)
@@ -68,7 +68,9 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-_DATE_RE = re.compile(r"^\s*(\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|\d{1,2}[ -][A-Za-z]{3,9}[ -,]+\d{2,4}|[A-Za-z]{3,9} \d{1,2},? \d{4})")
+_DATE_RE = re.compile(
+    r"^\s*(\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}|\d{1,2}[ -][A-Za-z]{3,9}[ -,]+\d{2,4}|[A-Za-z]{3,9} \d{1,2},? \d{4})"
+)
 _NUM_RE = re.compile(r"^\s*[-+]?(?:₹|rs\.?|inr|\$)?\s*[\d,]*\.?\d+\s*(?:[a-z]{0,6})?\s*$", re.I)
 
 
