@@ -144,7 +144,9 @@ def forecast_series(
         text("""
         WITH b AS (SELECT max(order_date) AS mx FROM sales)
         SELECT (date_trunc('week', order_date) + interval '6 days')::date AS week_end, sum(quantity), sum(revenue)
-        FROM sales, b WHERE product_id = :pid AND order_date > b.mx - :d GROUP BY 1 ORDER BY 1"""),
+        FROM sales, b WHERE product_id = :pid AND order_date > b.mx - :d
+        AND (date_trunc('week', order_date) + interval '6 days')::date <= b.mx  -- complete weeks
+        GROUP BY 1 ORDER BY 1"""),
         {"pid": prod[0], "d": weeks * 7},
     ).all()
     return ForecastSeries(

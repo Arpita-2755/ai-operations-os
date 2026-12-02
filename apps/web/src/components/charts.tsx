@@ -201,6 +201,10 @@ export function SimpleLine({
   name: string;
   format?: (v: number) => string;
 }) {
+  const first = String(data[0]?.[x] ?? "");
+  const last = String(data[data.length - 1]?.[x] ?? "");
+  // daily/weekly data within one year -> show MM-DD; longer spans -> YYYY-MM
+  const short = first.slice(0, 4) === last.slice(0, 4) && data.length > 12;
   return (
     <TableToggle table={<DataTable cols={[x, name]} rows={data.map((d) => [String(d[x]), Number(d[y])])} />}>
       <div className="h-52" role="img" aria-label={name}>
@@ -210,7 +214,7 @@ export function SimpleLine({
             <XAxis
               dataKey={x}
               tick={AXIS}
-              tickFormatter={(v: string) => String(v).slice(0, 7)}
+              tickFormatter={(v: string) => String(v).slice(short ? 5 : 0, short ? 10 : 7)}
               minTickGap={20}
             />
             <YAxis tick={AXIS} tickFormatter={format} width={48} />

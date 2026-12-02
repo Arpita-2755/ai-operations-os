@@ -363,6 +363,10 @@ def build_actions(tf: TenantFrames, preds: list[dict[str, Any]], rt: pd.DataFram
                     "recommendation": (
                         f"Raise a purchase order for {s['recommended_order_qty']:.0f} units with "
                         f"{s['supplier_code']} today (covers lead time + 4 weeks, rounded to MOQ)."
+                        if s["recommended_order_qty"] > 0
+                        else f"Enough stock is already on order but it lands in ~{s['days_to_next_arrival'] or '?'} "
+                        f"days, after stock is expected to run out: ask {s['supplier_code']} to expedite the open PO "
+                        "or arrange interim stock."
                     ),
                     "probability": p["value"],
                     "factors": p["factors"],

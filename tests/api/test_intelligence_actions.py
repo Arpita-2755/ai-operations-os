@@ -196,3 +196,12 @@ def test_exceptions_and_models(client, seeded) -> None:
     assert e["stockout_high"] == 1 and e["churn_high"] == 1
     m = client.get("/models", headers=h).json()
     assert {x["kind"] for x in m["in_use"]} >= {"stockout", "churn", "forecast"}
+
+
+def test_drilldown_decline_and_revenue_orders(client, seeded) -> None:
+    h = auth_headers(client, "owner@alpha.example.com")
+    for order in ("decline", "revenue"):
+        for dim in ("product", "customer", "category", "region", "segment"):
+            r = client.get(f"/analytics/top?dimension={dim}&order={order}", headers=h)
+            assert r.status_code == 200, (dim, order, r.text)
+    assert client.get("/analytics/top?dimension=evil;drop", headers=h).status_code == 422

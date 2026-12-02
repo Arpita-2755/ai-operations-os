@@ -102,7 +102,8 @@ def trend(weeks: int = Query(26, ge=4, le=104), db: Session = Depends(tenant_db)
           FROM sales, bounds WHERE order_date > mx - (:weeks * 7 + 371) GROUP BY 1)
         SELECT a.week, a.revenue, a.units, a.orders, b.revenue AS revenue_ly
         FROM w a LEFT JOIN w b ON b.week = a.week - 364, bounds
-        WHERE a.week > mx - :weeks * 7 ORDER BY a.week"""),
+        WHERE a.week > mx - :weeks * 7 - 7 AND a.week + 6 <= mx  -- complete weeks only
+        ORDER BY a.week"""),
         {"weeks": weeks},
     ).all()
     return [
@@ -184,10 +185,10 @@ def top(
 ) -> list[TopRow]:
     """Drill-down: revenue by dimension for the window vs the previous window ('decline' = biggest drops)."""
     key, label = _DIMENSIONS[dimension]  # whitelisted SQL fragments only
-    order_sql = "revenue DESC" if order == "revenue" else "(revenue - revenue_prev) ASC"
+    order_sql = "revenue DESC" if order == "revenue" else "(coalesce(revenue, 0) - revenue_prev) ASC"
     rows = db.execute(
         text(f"""
-        WITH b AS (SELECT max(order_date) AS mx FROM sales)
+        WITH b AS (SELECT max(order_date) AS mx FROM sales), agg AS (
         SELECT {key} AS k, max({label}) AS l,
           sum(s.revenue) FILTER (WHERE s.order_date > b.mx - :w) AS revenue,
           coalesce(sum(s.revenue) FILTER (WHERE s.order_date <= b.mx - :w AND s.order_date > b.mx - 2 * :w), 0)
@@ -196,8 +197,8 @@ def top(
         FROM sales s JOIN products p ON p.id = s.product_id JOIN customers c ON c.id = s.customer_id, b
         WHERE s.order_date > b.mx - 2 * :w
         GROUP BY 1 HAVING sum(s.revenue) FILTER (WHERE s.order_date > b.mx - :w) IS NOT NULL
-           OR :ord = 'decline'
-        ORDER BY {order_sql} NULLS LAST LIMIT :lim"""),  # noqa: S608 - fragments from fixed whitelist
+           OR :ord = 'decline')
+        SELECT * FROM agg ORDER BY {order_sql} NULLS LAST LIMIT :lim"""),  # noqa: S608 - fragments from fixed whitelist
         {"w": window_days, "lim": limit, "ord": order},
     ).all()
     out = []

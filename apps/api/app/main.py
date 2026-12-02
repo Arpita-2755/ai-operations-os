@@ -26,6 +26,17 @@ def create_app() -> FastAPI:
         ),
     )
     app.state.limiter = limiter
+
+    @app.middleware("http")
+    async def _catch_all(request: Request, call_next):  # type: ignore[no-untyped-def]
+        # innermost: unexpected errors become JSON 500s *inside* CORS, so browsers see the real status
+        try:
+            return await call_next(request)
+        except Exception:  # noqa: BLE001 - last-resort handler, logged with request id
+            rid = getattr(request.state, "request_id", None)
+            logger.exception("unhandled error", extra={"request_id": rid, "path": request.url.path})
+            return JSONResponse({"detail": "Internal server error", "request_id": rid}, status_code=500)
+
     app.add_middleware(SlowAPIMiddleware)
     app.add_middleware(
         CORSMiddleware,
