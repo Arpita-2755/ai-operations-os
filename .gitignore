@@ -46,3 +46,4 @@ Thumbs.db
 .tools/
 .autosave.pid
 .autosave.log
+.deploy/
