@@ -1,0 +1,56 @@
+"""FastAPI application factory for AI Operations OS."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+
+from app.config import get_settings
+from app.limiter import limiter
+from app.observability import RequestContextMiddleware, configure_logging, logger
+from app.routers import analytics, auth, health
+
+
+def create_app() -> FastAPI:
+    configure_logging()
+    s = get_settings()
+    app = FastAPI(
+        title=s.app_name,
+        version="0.1.0",
+        description=(
+            "Multi-tenant operational intelligence API for SMEs. All business numbers are computed by SQL/ML; "
+            "the copilot only orchestrates and explains. Demo data is SYNTHETIC."
+        ),
+    )
+    app.state.limiter = limiter
+    app.add_middleware(SlowAPIMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=s.origins,  # exact origins only, never "*"
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
+        max_age=600,
+    )
+    app.add_middleware(RequestContextMiddleware)
+
+    @app.exception_handler(RateLimitExceeded)
+    async def _rate_limited(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+        return JSONResponse({"detail": f"Rate limit exceeded: {exc.detail}"}, status_code=429)
+
+    @app.exception_handler(Exception)
+    async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
+        rid = getattr(request.state, "request_id", None)
+        logger.exception("unhandled error", extra={"request_id": rid, "path": request.url.path})
+        return JSONResponse({"detail": "Internal server error", "request_id": rid}, status_code=500)
+
+    for r in (health.router, auth.router, analytics.router):
+        app.include_router(r)
+    return app
+
+
+app = create_app()

@@ -8,7 +8,7 @@ pip-audit>=2.7
 scikit-learn>=1.5
 lightgbm>=4.5
 statsmodels>=0.14
-shap>=0.46
+shap==0.48.0
 scipy>=1.13
 matplotlib>=3.9
 reportlab>=4.2

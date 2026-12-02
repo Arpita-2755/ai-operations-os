@@ -35,3 +35,15 @@ if [ -z "${GH_TOKEN:-}" ]; then
   export GH_TOKEN
 fi
 export AIOPS_REPO_ROOT="$_REPO_ROOT"
+# Local bridge URLs (dev machine blocks 5432; see ADR-007). Built without printing anything.
+if [ -n "${DATABASE_URL:-}" ]; then
+  eval "$(python - <<'PY'
+import os, shlex, urllib.parse as up
+p = up.urlparse(os.environ["DATABASE_URL"])
+base = f"postgresql://{p.username}:{p.password}@127.0.0.1:5433"
+print(f"export DATABASE_URL_LOCAL={shlex.quote(base + p.path + '?sslmode=disable')}")
+print(f"export DATABASE_URL_TEST_LOCAL={shlex.quote(base + '/aiops_test?sslmode=disable')}")
+print(f"export DATABASE_URL_TEST_REMOTE={shlex.quote(up.urlunparse(p._replace(path='/aiops_test')))}")
+PY
+)"
+fi
