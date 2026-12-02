@@ -1,0 +1,64 @@
+{
+  "dataset": "SYNTHETIC demo tenant (data/generator/synthetic.py)",
+  "dataset_sales_sha256": "cbb09e502abaee4482760df1edc79acf58dff02f2e7a34308cc879a273274827",
+  "seed": 42,
+  "protocol": "thresholds tuned on lines before 2025-12-01 (F1), metrics on lines from 2025-12-01",
+  "generated_at": "2026-12-02T21:05:40+00:00",
+  "script": "python -m ml.evaluate",
+  "selected_parameters": {
+    "z_qty": 3.5,
+    "price_band": 1.3,
+    "contamination": 0.001
+  },
+  "n_lines": 37824,
+  "n_labelled_line_anomalies": 35,
+  "label_types": {
+    "price_typo": 18,
+    "spike": 17
+  },
+  "line_level": {
+    "robust_z_rules": {
+      "tp": 26,
+      "fp": 10,
+      "fn": 9,
+      "precision": 0.7222,
+      "recall": 0.7429,
+      "f1": 0.7324,
+      "flagged": 36
+    },
+    "isolation_forest": {
+      "tp": 11,
+      "fp": 29,
+      "fn": 24,
+      "precision": 0.275,
+      "recall": 0.3143,
+      "f1": 0.2933,
+      "flagged": 40
+    },
+    "combined_or": {
+      "tp": 28,
+      "fp": 36,
+      "fn": 7,
+      "precision": 0.4375,
+      "recall": 0.8,
+      "f1": 0.5657,
+      "flagged": 64
+    }
+  },
+  "by_type_recall_combined": {
+    "price_typo": 1.0,
+    "spike": 0.5882
+  },
+  "duplicate_entries": {
+    "labelled": 20,
+    "handled_by": "ingestion pipeline uniqueness rule (exact duplicates dropped at load)"
+  },
+  "series_level_stl": {
+    "labelled_sku_days": 35,
+    "flagged_sku_days": 2345,
+    "tp": 8,
+    "precision": 0.0034,
+    "recall": 0.2286,
+    "note": "STL flags genuine demand bursts too; precision vs injected labels is a lower bound on usefulness"
+  }
+}
