@@ -1,0 +1,44 @@
+name: deploy
+# Continuous deployment of main: migrate Neon -> deploy API (Vercel Python) -> deploy web (Vercel) -> smoke tests.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: deploy-prod, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      API_URL: https://aiops-api-phi.vercel.app
+      WEB_URL: https://aiops-web-dun.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -r apps/api/requirements.txt && npm i -g vercel@latest
+      - name: Database migrations (Alembic -> Neon)
+        working-directory: apps/api
+        run: alembic upgrade head
+      - name: Deploy API
+        run: |
+          python scripts/deploy/build_api_bundle.py
+          python scripts/deploy/vercel_setup.py ensure aiops-api none .deploy/api
+          python scripts/deploy/vercel_setup.py env-literal aiops-api GIT_SHA=${GITHUB_SHA::7}
+          cd .deploy/api && vercel deploy --prod --yes --token "$VERCEL_TOKEN" > /dev/null
+      - name: Deploy web
+        run: |
+          python scripts/deploy/vercel_setup.py ensure aiops-web nextjs apps/web
+          cd apps/web && vercel deploy --prod --yes --token "$VERCEL_TOKEN" > /dev/null
+      - name: Post-deploy smoke tests
+        run: bash scripts/verify_deploy.sh

@@ -1,0 +1,15 @@
+name: keepwarm
+# Free-tier keep-warm + uptime probe: pings the API and web every 30 minutes (reduces cold starts, records uptime).
+on:
+  schedule: [{ cron: "*/30 * * * *" }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://aiops-api-phi.vercel.app/ready https://aiops-web-dun.vercel.app/login; do
+            code=$(curl -s -o /dev/null -m 60 -w "%{http_code}" "$u"); echo "$u -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
