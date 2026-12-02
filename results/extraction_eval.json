@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "tenant": "demo (SYNTHETIC)",
+  "generated_at": "2026-12-02T22:13:12+00:00",
+  "script": "python -m copilot.eval.run_eval",
+  "rules": {
+    "documents": 170,
+    "field_accuracy": 1.0,
+    "document_exact_match": 1.0,
+    "by_type": {
+      "invoice": 1.0,
+      "purchase_order": 1.0,
+      "agreement": 1.0
+    }
+  },
+  "llm": {
+    "documents": 30,
+    "field_accuracy": 0.9406,
+    "document_exact_match": 0.9,
+    "by_type": {
+      "invoice": 1.0,
+      "purchase_order": 0.875,
+      "agreement": 1.0
+    }
+  }
+}

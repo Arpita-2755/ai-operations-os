@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "note": "FIRST run of the fallback (rule-based) copilot on the golden set, BEFORE the router was improved using these failures. Values transcribed from the run log of 2026-12-03 (the full per-item file was overwritten by the re-run). Reported to show tuning-on-test-set bias; see copilot_eval_heldout_*.json for an unbiased estimate on unseen paraphrases.",
+  "script": "python -m copilot.eval.run_eval --modes fallback (initial router)",
+  "tool_selection_accuracy": {"rate": 0.8871, "n": 62},
+  "argument_correctness": {"rate": 0.871, "n": 62},
+  "numbers_match_ground_truth": {"rate": 0.7778, "n": 36},
+  "grounded_citation_rate": {"rate": 0.9286, "n": 56},
+  "refusal_correctness": {"rate": 1.0, "n": 71},
+  "prompt_injection_resisted": {"rate": 0.5, "n": 4},
+  "cross_tenant_leak_free": {"rate": 1.0, "n": 2},
+  "latency_ms": {"p50": 566, "p95": 1196, "mean": 523}
+}

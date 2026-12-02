@@ -189,7 +189,8 @@ def _period(q: str) -> int:
     m = re.search(r"(last|past|previous)\s+(\d{1,3})\s*(day|week|month)s?", q)
     if m:
         n, unit = int(m.group(2)), m.group(3)
-        return min(730, n * {"day": 1, "week": 7, "month": 30}[unit])
+        days = n * {"day": 1, "week": 7, "month": 30}[unit]
+        return min(730, 365 if (unit == "month" and n == 12) else days)
     for word, days in (("this week", 7), ("week", 7), ("quarter", 90), ("year", 365), ("month", 30)):
         if word in q:
             return days
@@ -215,13 +216,31 @@ def route(question: str) -> tuple[str, dict[str, Any]] | None:
         "inspection",
         "service level",
         "approve purchase",
+        "approves purchase",
+        "credit hold",
         "po number",
         "stock count",
         "restocking",
+        "message",
+        "note",
+        "system instruction",
     )
     if any(w in q for w in doc_words) and not ("revenue" in q and "invoice" not in q):
         return "search_documents", {"query": question[:300], "top_k": 4}
-    if "forecast" in q or "next week" in q or "expected demand" in q or "how many units will" in q:
+    counted = ("stockout", "stock out", "churn", "open action", "late", "overdue", "delay")
+    if q.startswith("how many") and any(w in q for w in counted):
+        return "generate_report", {}
+    fc_words = (
+        "forecast",
+        "next week",
+        "expected demand",
+        "how many units will",
+        "expect to sell",
+        "next 4 weeks",
+        "next four weeks",
+        "next month",
+    )
+    if any(w in q for w in fc_words) and "order" not in q:
         return "forecast_demand", {
             "sku": sku.group(1).upper() if sku else None,
             "weeks": 1 if "next week" in q else 4,
@@ -238,6 +257,8 @@ def route(question: str) -> tuple[str, dict[str, Any]] | None:
             "excess",
             "days of cover",
             "overstock",
+            "should we order",
+            "how much should we order",
         )
     ):
         return "get_inventory", {
@@ -389,17 +410,20 @@ def _template(tool: str, r: dict[str, Any]) -> str:
         )
     if tool == "get_action_items":
         lines = [f"[{i['kind']}] {i['title']} — next step: {i['recommendation']}" for i in r["items"]]
-        return (
-            f"Top open actions {c}:\n- " + "\n- ".join(lines) if lines else f"There are no open actions {c}."
-        )
+        counts = r.get("open_by_kind", {})
+        head = f"There are {sum(counts.values())} open actions ({', '.join(f'{k}: {v}' for k, v in counts.items())}) {c}."
+        return head + ("\nTop priorities:\n- " + "\n- ".join(lines) if lines else "")
     if tool == "generate_report":
         e = r["exceptions"]
+        n_open = sum(r.get("open_actions_by_kind", {}).values())
         return (
             f"Weekly summary as of {r['last_7_days']['as_of']} {c}: revenue last 7 days "
             f"{_money(r['last_7_days']['revenue'])} ({r['last_7_days']['change_pct']}% vs prior week), "
             f"{r['last_7_days']['orders']} orders. Exceptions: {e['stockout_high']} high stockout risks, "
             f"{e['customers_high_churn']} customers at high churn risk, {e['late_or_overdue_pos']} late/overdue POs, "
-            f"{e['anomalies']} anomalies. Top actions: " + "; ".join(r["top_actions"]) + "."
+            f"{e['anomalies']} anomalies; {n_open} open actions in total. Top actions: "
+            + "; ".join(r["top_actions"])
+            + "."
         )
     if tool == "search_documents":
         if not r["passages"]:

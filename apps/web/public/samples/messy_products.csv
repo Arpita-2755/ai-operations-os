@@ -1,0 +1,41 @@
+Item Code,Item Description,Group,UOM,MRP,Cost Price,Vendor Code,Lead Time,MOQ
+P0001,Distribution Board - variant 6,Switchgear,unit,898.76,560.12,SUP025,5.0,100.0
+P0002,Hex Bolt M10 - variant 4,Fasteners,box,143.17,102.44,SUP025,5.0,10.0
+P0003,Coaxial - variant 3,Electrical Cables,unit,5203.51,3576.65,SUP027,10.0,20.0
+P0004,Gear Oil 5L - variant 3,Lubricants,unit,594.58,395.16,SUP020,14.0,20.0
+P0005,Pipe Coupler - variant 8,Pipes & Fittings,unit,1711.82,1081.84,SUP023,14.0,10.0
+P0006,GI Elbow - variant 3,Pipes & Fittings,unit,1648.2,1064.57,SUP005,10.0,20.0
+P0007,PVC Tee - variant 5,Pipes & Fittings,unit,788.98,505.57,SUP005,10.0,10.0
+P0008,Screwdriver Kit - variant 7,Hand Tools,unit,846.03,614.56,SUP002,10.0,10.0
+P0009,Washer Set - variant 8,Fasteners,box,203.58,158.28,SUP012,7.0,50.0
+P0010,Self-Drilling Screw - variant 2,Fasteners,box,173.97,125.75,SUP002,10.0,10.0
+P0011,MCB 32A - variant 1,Switchgear,unit,1016.25,639.58,SUP002,10.0,100.0
+P0012,Ball Valve - variant 7,Pipes & Fittings,unit,1245.13,991.53,SUP003,10.0,100.0
+P0013,Thread Locker - variant 5,Adhesives & Sealants,unit,325.93,209.97,SUP024,7.0,100.0
+P0014,GI Elbow - variant 7,Pipes & Fittings,unit,1506.31,1038.32,SUP016,7.0,20.0
+P0015,GI Elbow - variant 4,Pipes & Fittings,unit,790.15,549.19,SUP008,7.0,20.0
+P0016,Grease 1kg - variant 6,Lubricants,unit,1488.32,1024.42,SUP012,7.0,20.0
+P0017,FR Cable 2.5 sq mm - variant 6,Electrical Cables,unit,3782.88,2672.85,SUP009,5.0,100.0
+P0018,Safety Shoes - variant 4,Safety Gear,unit,828.51,633.64,SUP017,7.0,50.0
+P0019,Ear Muffs - variant 2,Safety Gear,unit,352.53,231.41,SUP019,10.0,50.0
+P0020,PVC Tee - variant 8,Pipes & Fittings,unit,922.45,587.71,SUP026,5.0,50.0
+P0021,High-Bay 100W - variant 6,Lighting,unit,323.02,256.03,SUP003,10.0,10.0
+P0022,RCCB 40A - variant 8,Switchgear,unit,1874.99,1481.78,SUP018,10.0,100.0
+P0023,Cutting Fluid - variant 5,Lubricants,unit,869.72,566.04,SUP018,10.0,50.0
+P0024,Ball Bearing 6204 - variant 6,Bearings,unit,291.49,220.81,SUP018,10.0,50.0
+P0025,Safety Shoes - variant 2,Safety Gear,unit,218.57,140.22,SUP015,5.0,100.0
+P0026,Ear Muffs - variant 6,Safety Gear,unit,511.92,388.74,SUP003,10.0,20.0
+P0027,LED Bulb 9W - variant 7,Lighting,unit,607.56,406.27,SUP011,7.0,100.0
+P0028,PVC Tee - variant 8,Pipes & Fittings,unit,853.22,672.77,SUP010,7.0,10.0
+P0029,Distribution Board - variant 2,Switchgear,unit,2519.28,1986.47,SUP012,7.0,50.0
+P0030,Self-Drilling Screw - variant 6,Fasteners,box,180.72,135.39,SUP015,5.0,100.0
+P0031,Taper Roller - variant 8,Bearings,unit,1467.99,942.37,SUP004,14.0,50.0
+P0032,LED Batten 20W - variant 1,Lighting,unit,581.55,446.96,SUP021,10.0,20.0
+P0033,Nut M12 - variant 1,Fasteners,box,136.32,107.05,SUP014,7.0,20.0
+P0034,High-Bay 100W - variant 1,Lighting,unit,249.49,167.43,SUP004,14.0,100.0
+P0035,Safety Helmet - variant 5,Safety Gear,unit,472.31,369.09,SUP004,14.0,10.0
+P0036,FR Cable 2.5 sq mm - variant 7,Electrical Cables,unit,2253.77,1477.74,SUP008,7.0,100.0
+P0037,Ball Bearing 6305 - variant 1,Bearings,unit,592.25,372.7,SUP020,14.0,10.0
+P0038,Hi-Vis Vest - variant 3,Safety Gear,unit,267.86,168.83,SUP025,5.0,100.0
+P0039,Needle Bearing - variant 7,Bearings,unit,696.59,536.96,SUP028,10.0,50.0
+P0040,Armoured Cable 4C - variant 5,Electrical Cables,unit,3854.43,2980.26,SUP007,10.0,50.0

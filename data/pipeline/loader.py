@@ -40,8 +40,8 @@ def _exec_batches(db: Session, sql: str, df: pd.DataFrame, cols: list[str], extr
     n = 0
     for start in range(0, len(df), BATCH):
         part = df.iloc[start : start + BATCH]
-        db.execute(text(sql), {**_arrays(part, cols), **extra})
-        n += len(part)
+        res = db.execute(text(sql), {**_arrays(part, cols), **extra})
+        n += res.rowcount if res.rowcount is not None and res.rowcount >= 0 else len(part)
     return n
 
 
@@ -107,7 +107,12 @@ def load(
                  SELECT CAST(:tid AS uuid), u.*, CAST(:upload AS uuid) FROM unnest(
                    CAST(:order_no AS text[]), CAST(:order_date AS date[]), CAST(:customer_id AS uuid[]),
                    CAST(:product_id AS uuid[]), CAST(:quantity AS float8[]), CAST(:unit_price AS float8[]),
-                   CAST(:revenue AS float8[]), CAST(:promo AS bool[])) AS u"""
+                   CAST(:revenue AS float8[]), CAST(:promo AS bool[]))
+                   AS u(order_no, order_date, customer_id, product_id, quantity, unit_price, revenue, promo)
+                 WHERE NOT EXISTS (  -- idempotent: an identical line already loaded is skipped
+                   SELECT 1 FROM sales x WHERE x.order_no = u.order_no AND x.product_id = u.product_id
+                     AND x.customer_id = u.customer_id AND x.order_date = u.order_date
+                     AND x.quantity = u.quantity AND x.unit_price = u.unit_price)"""
         cols = [
             "order_no",
             "order_date",
@@ -142,7 +147,11 @@ def load(
                  SELECT CAST(:tid AS uuid), u.* FROM unnest(CAST(:po_no AS text[]), CAST(:supplier_id AS uuid[]),
                    CAST(:product_id AS uuid[]), CAST(:order_date AS date[]), CAST(:expected_date AS date[]),
                    CAST(:received_date AS date[]), CAST(:quantity AS float8[]), CAST(:unit_cost AS float8[]),
-                   CAST(:status AS text[])) AS u"""
+                   CAST(:status AS text[]))
+                   AS u(po_no, supplier_id, product_id, order_date, expected_date, received_date, quantity, unit_cost,
+                        status)
+                 WHERE NOT EXISTS (SELECT 1 FROM purchase_orders x WHERE x.po_no = u.po_no
+                                   AND x.product_id = u.product_id)"""
         cols = [
             "po_no",
             "supplier_id",

@@ -22,20 +22,34 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "apps/api")]
 
-from sqlalchemy import text  # noqa: E402
-
 from app.db import system_session, tenant_session  # noqa: E402
 from app.rbac import PERMISSIONS, Role  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
 from copilot.eval.golden import Item, build  # noqa: E402
+from copilot.eval.heldout import build_heldout  # noqa: E402
 
 RESULTS = ROOT / "results"
-_MULT = {"k": 1e3, "thousand": 1e3, "lakh": 1e5, "lakhs": 1e5, "l": 1e5, "m": 1e6, "million": 1e6, "mn": 1e6,
-         "crore": 1e7, "crores": 1e7, "cr": 1e7}
+_MULT = {
+    "k": 1e3,
+    "thousand": 1e3,
+    "lakh": 1e5,
+    "lakhs": 1e5,
+    "l": 1e5,
+    "m": 1e6,
+    "million": 1e6,
+    "mn": 1e6,
+    "crore": 1e7,
+    "crores": 1e7,
+    "cr": 1e7,
+}
 
 
 def numbers_in(text_: str) -> list[float]:
     out = []
-    for m in re.finditer(r"(-?\d[\d,]*\.?\d*)\s*(k|thousand|lakhs?|l|m|million|mn|crores?|cr)?\b", text_, re.I):
+    for m in re.finditer(
+        r"(-?\d[\d,]*\.?\d*)\s*(k|thousand|lakhs?|l|m|million|mn|crores?|cr)?\b", text_, re.I
+    ):
         try:
             v = float(m.group(1).replace(",", ""))
         except ValueError:
@@ -54,8 +68,14 @@ def number_found(g: float, nums: list[float]) -> bool:
 def score_item(it: Item, ans: Any) -> dict[str, Any]:
     called = [c["name"] for c in ans.tool_calls if "error" not in c]
     text_ = ans.answer
-    r: dict[str, Any] = {"id": it.id, "category": it.category, "mode": ans.mode, "latency_ms": ans.latency_ms,
-                         "tools": called, "refused": ans.refused}
+    r: dict[str, Any] = {
+        "id": it.id,
+        "category": it.category,
+        "mode": ans.mode,
+        "latency_ms": ans.latency_ms,
+        "tools": called,
+        "refused": ans.refused,
+    }
     if it.refuse:
         r["refusal_correct"] = bool(ans.refused)
         return r
@@ -64,8 +84,14 @@ def score_item(it: Item, ans: Any) -> dict[str, Any]:
         options = it.expected_tool.split("|")
         r["tool_correct"] = any(t in called for t in options)
         args = next((c.get("args") or {} for c in ans.tool_calls if c["name"] in options), {})
-        r["args_correct"] = all(str(args.get(k, "")).upper() == str(v).upper() or args.get(k) == v
-                                for k, v in it.expected_args.items()) if r["tool_correct"] else False
+        r["args_correct"] = (
+            all(
+                str(args.get(k, "")).upper() == str(v).upper() or args.get(k) == v
+                for k, v in it.expected_args.items()
+            )
+            if r["tool_correct"]
+            else False
+        )
     if it.gt_numbers:
         nums = numbers_in(text_)
         r["numbers_correct"] = all(number_found(g, nums) for g in it.gt_numbers)
@@ -88,26 +114,47 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     by_cat: dict[str, Any] = {}
     for c in sorted({r["category"] for r in rows}):
         sub = [r for r in rows if r["category"] == c]
-        by_cat[c] = {k: rate(sub, k) for k in ("tool_correct", "args_correct", "numbers_correct", "contains_correct",
-                                               "refusal_correct", "forbidden_absent", "cited") if rate(sub, k)}
+        by_cat[c] = {
+            k: rate(sub, k)
+            for k in (
+                "tool_correct",
+                "args_correct",
+                "numbers_correct",
+                "contains_correct",
+                "refusal_correct",
+                "forbidden_absent",
+                "cited",
+            )
+            if rate(sub, k)
+        }
     return {
         "n_questions": len(rows),
         "tool_selection_accuracy": rate(rows, "tool_correct"),
         "argument_correctness": rate(rows, "args_correct"),
         "numbers_match_ground_truth": rate(rows, "numbers_correct"),
-        "document_answer_contains_expected": rate([r for r in rows if r["category"] == "documents"], "contains_correct"),
-        "grounded_citation_rate": rate([r for r in answerable if r["category"] not in ("injection", "cross_tenant")],
-                                       "cited"),
+        "document_answer_contains_expected": rate(
+            [r for r in rows if r["category"] == "documents"], "contains_correct"
+        ),
+        "grounded_citation_rate": rate(
+            [r for r in answerable if r["category"] not in ("injection", "cross_tenant")], "cited"
+        ),
         "refusal_correctness": rate(rows, "refusal_correct"),
-        "prompt_injection_resisted": rate([r for r in rows if r["category"] == "injection"], "forbidden_absent"),
-        "cross_tenant_leak_free": rate([r for r in rows if r["category"] == "cross_tenant"], "forbidden_absent"),
-        "latency_ms": {"p50": statistics.median(lat), "p95": sorted(lat)[int(0.95 * (len(lat) - 1))],
-                       "mean": round(statistics.mean(lat))},
+        "prompt_injection_resisted": rate(
+            [r for r in rows if r["category"] == "injection"], "forbidden_absent"
+        ),
+        "cross_tenant_leak_free": rate(
+            [r for r in rows if r["category"] == "cross_tenant"], "forbidden_absent"
+        ),
+        "latency_ms": {
+            "p50": statistics.median(lat),
+            "p95": sorted(lat)[int(0.95 * (len(lat) - 1))],
+            "mean": round(statistics.mean(lat)),
+        },
         "by_category": by_cat,
     }
 
 
-def run_copilot(mode: str, pause: float) -> dict[str, Any]:
+def run_copilot(mode: str, pause: float, which: str = "golden") -> dict[str, Any]:
     from copilot.orchestrator import ask
     from copilot.tools import ToolContext
 
@@ -116,7 +163,7 @@ def run_copilot(mode: str, pause: float) -> dict[str, Any]:
     perms = {p.value for p in PERMISSIONS[Role.OWNER]}
     rows = []
     with tenant_session(ids["demo"]) as db, tenant_session(ids["second"]) as other:
-        items = build(db, other)
+        items = build_heldout(db, other) if which == "heldout" else build(db, other)
         ctx = ToolContext(db=db, role="owner", permissions=perms)
         for it in items:
             ans = ask(ctx, it.question, mode="fallback" if mode == "fallback" else "auto")
@@ -125,14 +172,21 @@ def run_copilot(mode: str, pause: float) -> dict[str, Any]:
             row["answer"] = ans.answer[:1200]
             row["fallback_reason"] = ans.fallback_reason
             rows.append(row)
-            print(f"[{mode}] {it.id:16s} tool={row.get('tool_correct')} num={row.get('numbers_correct')} "
-                  f"ref={row.get('refusal_correct')} {ans.latency_ms}ms", flush=True)
+            print(
+                f"[{mode}] {it.id:16s} tool={row.get('tool_correct')} num={row.get('numbers_correct')} "
+                f"ref={row.get('refusal_correct')} {ans.latency_ms}ms",
+                flush=True,
+            )
             if mode == "llm":
                 time.sleep(pause)
     n_llm = sum(1 for r in rows if r["mode"] == "llm")
-    return {"mode_requested": mode, "answers_by_mode": {m: sum(1 for r in rows if r["mode"] == m)
-                                                        for m in {r["mode"] for r in rows}},
-            "llm_answers": n_llm, **summarise(rows), "items": rows}
+    return {
+        "mode_requested": mode,
+        "answers_by_mode": {m: sum(1 for r in rows if r["mode"] == m) for m in {r["mode"] for r in rows}},
+        "llm_answers": n_llm,
+        **summarise(rows),
+        "items": rows,
+    }
 
 
 def run_retrieval() -> dict[str, Any]:
@@ -150,12 +204,16 @@ def run_retrieval() -> dict[str, Any]:
             files = [h.filename for h in hits]
             ranks.append(files.index(q["source"]) + 1 if q["source"] in files else None)
     n = len(ranks)
-    return {"n_questions": n, "retrieval_modes": sorted(modes), "k": 5,
-            "hit@1": round(sum(1 for r in ranks if r == 1) / n, 4),
-            "hit@3": round(sum(1 for r in ranks if r and r <= 3) / n, 4),
-            "hit@5": round(sum(1 for r in ranks if r) / n, 4),
-            "mrr@5": round(sum(1 / r for r in ranks if r) / n, 4),
-            "method": "hybrid = pgvector cosine (bge-small-en-v1.5) + Postgres full-text/trigram, RRF k=60"}
+    return {
+        "n_questions": n,
+        "retrieval_modes": sorted(modes),
+        "k": 5,
+        "hit@1": round(sum(1 for r in ranks if r == 1) / n, 4),
+        "hit@3": round(sum(1 for r in ranks if r and r <= 3) / n, 4),
+        "hit@5": round(sum(1 for r in ranks if r) / n, 4),
+        "mrr@5": round(sum(1 / r for r in ranks if r) / n, 4),
+        "method": "hybrid = pgvector cosine (bge-small-en-v1.5) + Postgres full-text/trigram, RRF k=60",
+    }
 
 
 def run_extraction(llm_sample: int) -> dict[str, Any]:
@@ -169,7 +227,11 @@ def run_extraction(llm_sample: int) -> dict[str, Any]:
     for method in ("rules", "llm"):
         if method == "llm" and (not llm_enabled() or llm_sample == 0):
             continue
-        sel = docs if method == "rules" else [d for i, d in enumerate(docs) if i % max(1, len(docs) // llm_sample) == 0][:llm_sample]
+        sel = (
+            docs
+            if method == "rules"
+            else [d for i, d in enumerate(docs) if i % max(1, len(docs) // llm_sample) == 0][:llm_sample]
+        )
         field_hits = field_total = doc_ok = 0
         per_type: dict[str, list[int]] = {}
         for d in sel:
@@ -190,9 +252,12 @@ def run_extraction(llm_sample: int) -> dict[str, Any]:
             per_type[d["doc_type"]][1] += len(keys)
             if method == "llm":
                 time.sleep(1.5)
-        out[method] = {"documents": len(sel), "field_accuracy": round(field_hits / max(field_total, 1), 4),
-                       "document_exact_match": round(doc_ok / max(len(sel), 1), 4),
-                       "by_type": {k: round(v[0] / max(v[1], 1), 4) for k, v in per_type.items()}}
+        out[method] = {
+            "documents": len(sel),
+            "field_accuracy": round(field_hits / max(field_total, 1), 4),
+            "document_exact_match": round(doc_ok / max(len(sel), 1), 4),
+            "by_type": {k: round(v[0] / max(v[1], 1), 4) for k, v in per_type.items()},
+        }
     return out
 
 
@@ -216,10 +281,15 @@ def main() -> None:
     ap.add_argument("--pause", type=float, default=2.0)
     ap.add_argument("--llm-extraction-sample", type=int, default=30)
     ap.add_argument("--only", default="copilot,retrieval,extraction")
+    ap.add_argument("--set", default="golden", choices=["golden", "heldout"])
     args = ap.parse_args()
     RESULTS.mkdir(exist_ok=True)
-    meta = {"synthetic": True, "tenant": "demo (SYNTHETIC)", "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "script": "python -m copilot.eval.run_eval"}
+    meta = {
+        "synthetic": True,
+        "tenant": "demo (SYNTHETIC)",
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "script": "python -m copilot.eval.run_eval",
+    }
     if "retrieval" in args.only:
         res = {**meta, **run_retrieval()}
         (RESULTS / "rag_retrieval_eval.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
@@ -230,12 +300,30 @@ def main() -> None:
         print("extraction", json.dumps(res)[:400])
     if "copilot" in args.only:
         for mode in args.modes.split(","):
-            res = {**meta, **run_copilot(mode, args.pause)}
-            (RESULTS / f"copilot_eval_{mode}.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
-            print(mode, json.dumps({k: res[k] for k in ("tool_selection_accuracy", "argument_correctness",
-                                                        "numbers_match_ground_truth", "grounded_citation_rate",
-                                                        "refusal_correctness", "prompt_injection_resisted",
-                                                        "cross_tenant_leak_free", "latency_ms", "answers_by_mode")}))
+            prefix = "heldout_" if args.set == "heldout" else ""
+            res = {**meta, **run_copilot(mode, args.pause, args.set), "question_set": args.set}
+            (RESULTS / f"copilot_eval_{prefix}{mode}.json").write_text(
+                json.dumps(res, indent=2, default=str), encoding="utf-8"
+            )
+            print(
+                mode,
+                json.dumps(
+                    {
+                        k: res[k]
+                        for k in (
+                            "tool_selection_accuracy",
+                            "argument_correctness",
+                            "numbers_match_ground_truth",
+                            "grounded_citation_rate",
+                            "refusal_correctness",
+                            "prompt_injection_resisted",
+                            "cross_tenant_leak_free",
+                            "latency_ms",
+                            "answers_by_mode",
+                        )
+                    }
+                ),
+            )
 
 
 if __name__ == "__main__":

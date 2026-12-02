@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "tenant": "demo (SYNTHETIC)",
+  "generated_at": "2026-12-02T22:08:32+00:00",
+  "script": "python -m copilot.eval.run_eval",
+  "n_questions": 71,
+  "retrieval_modes": [
+    "hybrid"
+  ],
+  "k": 5,
+  "hit@1": 0.8592,
+  "hit@3": 0.9296,
+  "hit@5": 0.9577,
+  "mrr@5": 0.8913,
+  "method": "hybrid = pgvector cosine (bge-small-en-v1.5) + Postgres full-text/trigram, RRF k=60"
+}
