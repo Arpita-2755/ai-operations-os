@@ -33,3 +33,113 @@ export const ROLE_LABEL: Record<Me["role"], string> = {
   sales_manager: "Sales / Account Manager",
   analyst_admin: "Analyst / Admin",
 };
+
+const Factor = z
+  .object({
+    feature: z.string(),
+    value: z.unknown().optional(),
+    contribution: z.number().optional(),
+    effect: z.string().optional(),
+  })
+  .passthrough();
+export type FactorT = z.infer<typeof Factor>;
+
+export const PredictionSchema = z.object({
+  kind: z.string(),
+  entity_type: z.string(),
+  entity_id: z.string(),
+  target_date: z.string().nullable(),
+  value: z.number(),
+  lower: z.number().nullable(),
+  upper: z.number().nullable(),
+  confidence: z.number().nullable(),
+  label: z.string().nullable(),
+  factors: z.array(Factor).nullable(),
+  supporting: z.record(z.string(), z.unknown()).nullable(),
+  model_name: z.string(),
+  model_version: z.string(),
+  data_timestamp: z.string(),
+});
+export type Prediction = z.infer<typeof PredictionSchema>;
+export const PredictionList = z.array(PredictionSchema);
+
+export const ExceptionsSchema = z.object({
+  stockout_high: z.number(),
+  excess_stock: z.number(),
+  churn_high: z.number(),
+  supplier_late_or_overdue: z.number(),
+  anomalies: z.number(),
+  open_actions: z.number(),
+  data_timestamp: z.string().nullable(),
+  model_versions: z.record(z.string(), z.string()),
+});
+
+export const TrendSchema = z.array(
+  z.object({
+    week: z.string(),
+    revenue: z.number(),
+    units: z.number(),
+    orders: z.number(),
+    revenue_last_year: z.number().nullable(),
+  }),
+);
+
+export const TopSchema = z.array(
+  z.object({
+    key: z.string(),
+    label: z.string(),
+    revenue: z.number(),
+    revenue_prev: z.number(),
+    change_pct: z.number().nullable(),
+    units: z.number(),
+  }),
+);
+
+export const ActionSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  entity_type: z.string(),
+  entity_id: z.string(),
+  entity_label: z.string(),
+  title: z.string(),
+  why: z.string(),
+  factors: z.array(Factor).nullable(),
+  expected_impact: z.string().nullable(),
+  impact_value: z.number().nullable(),
+  recommendation: z.string(),
+  priority: z.number(),
+  confidence: z.number().nullable(),
+  consequential: z.boolean(),
+  status: z.string(),
+  snoozed_until: z.string().nullable(),
+  decided_by: z.string().nullable(),
+  decided_at: z.string().nullable(),
+  decision_note: z.string().nullable(),
+  model_version: z.string().nullable(),
+  data_timestamp: z.string().nullable(),
+  created_at: z.string(),
+  can_decide: z.boolean(),
+});
+export type Action = z.infer<typeof ActionSchema>;
+export const ActionList = z.array(ActionSchema);
+
+export const ForecastSeriesSchema = z.object({
+  sku: z.string(),
+  name: z.string(),
+  category: z.string().nullable(),
+  history: z.array(z.object({ week_end: z.string(), units: z.number(), revenue: z.number() })),
+  forecast: PredictionList,
+});
+
+export const SkuListSchema = z.array(
+  z.object({
+    sku: z.string(),
+    name: z.string(),
+    category: z.string().nullable(),
+    next_4_weeks_units: z.number(),
+    model_version: z.string().nullable(),
+  }),
+);
+
+export const AnyRecord = z.record(z.string(), z.unknown());
+export const AnyList = z.array(AnyRecord);
