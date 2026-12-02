@@ -1,0 +1,46 @@
+# --- secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.env.txt
+.env.deploy*
+*.pem
+*.key
+secrets/
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+# --- node ---
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+npm-debug.log*
+# --- data / models / caches ---
+data/raw/
+data/generated/
+data/cache/
+ml/artifacts/cache/
+.fastembed_cache/
+*.parquet.tmp
+# --- test outputs ---
+playwright-report/
+test-results/
+# --- os/editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# local tool installs
+.tools/
