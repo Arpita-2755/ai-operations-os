@@ -10,8 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps/api"))
 
-from app.provisioning import UserSpec, create_tenant, create_users  # noqa: E402
-from app.rbac import Role  # noqa: E402
+from app.provisioning import UserSpec, create_tenant, create_users
+from app.rbac import Role
 
 DEMO_PASSWORD = "Demo@2026!"  # noqa: S105 - documented public demo credential (synthetic tenant)
 TENANTS = {
@@ -30,7 +30,10 @@ def main() -> dict[str, object]:
     out: dict[str, object] = {}
     for slug, (name, industry) in TENANTS.items():
         tid = create_tenant(name, slug, industry=industry, is_demo=True)
-        users = [UserSpec(f"{r.value}@{slug}.aiops-demo.com", f"{NAMES[r]} ({slug})", r, DEMO_PASSWORD) for r in Role]
+        users = [
+            UserSpec(f"{r.value}@{slug}.aiops-demo.com", f"{NAMES[r]} ({slug})", r, DEMO_PASSWORD)
+            for r in Role
+        ]
         create_users(tid, users)
         out[slug] = tid
         print(f"tenant {slug}: {len(users)} demo users")

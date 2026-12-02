@@ -27,7 +27,10 @@ def call(method: str, path: str, body: dict | None = None) -> dict:
             API + path,
             method=method,
             data=json.dumps(body).encode() if body is not None else None,
-            headers={"Authorization": f"Bearer {os.environ['VERCEL_TOKEN']}", "Content-Type": "application/json"},
+            headers={
+                "Authorization": f"Bearer {os.environ['VERCEL_TOKEN']}",
+                "Content-Type": "application/json",
+            },
         )
         try:
             with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310
