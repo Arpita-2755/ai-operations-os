@@ -59,7 +59,15 @@ def _cache_dir() -> str:
     bundled = Path(__file__).resolve().parents[1] / "models" / "fastembed"
     if os.environ.get("FASTEMBED_CACHE"):
         return os.environ["FASTEMBED_CACHE"]
-    return str(bundled) if bundled.exists() else os.path.join(tempfile.gettempdir(), "fastembed")
+    writable = os.path.join(tempfile.gettempdir(), "fastembed")
+    if bundled.exists():
+        # Serverless bundles are read-only but the model loader writes lock files: copy once per instance to /tmp.
+        if not os.path.isdir(writable):
+            import shutil
+
+            shutil.copytree(bundled, writable, dirs_exist_ok=True)
+        return writable
+    return writable
 
 
 @lru_cache(maxsize=1)

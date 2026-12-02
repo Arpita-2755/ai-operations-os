@@ -164,21 +164,22 @@ def run_copilot(mode: str, pause: float, which: str = "golden") -> dict[str, Any
     rows = []
     with tenant_session(ids["demo"]) as db, tenant_session(ids["second"]) as other:
         items = build_heldout(db, other) if which == "heldout" else build(db, other)
-        ctx = ToolContext(db=db, role="owner", permissions=perms)
-        for it in items:
+    for it in items:  # a fresh short RLS session per question (long sessions get dropped by the network)
+        with tenant_session(ids["demo"]) as db:
+            ctx = ToolContext(db=db, role="owner", permissions=perms)
             ans = ask(ctx, it.question, mode="fallback" if mode == "fallback" else "auto")
-            row = score_item(it, ans)
-            row["question"] = it.question
-            row["answer"] = ans.answer[:1200]
-            row["fallback_reason"] = ans.fallback_reason
-            rows.append(row)
-            print(
-                f"[{mode}] {it.id:16s} tool={row.get('tool_correct')} num={row.get('numbers_correct')} "
-                f"ref={row.get('refusal_correct')} {ans.latency_ms}ms",
-                flush=True,
-            )
-            if mode == "llm":
-                time.sleep(pause)
+        row = score_item(it, ans)
+        row["question"] = it.question
+        row["answer"] = ans.answer[:1200]
+        row["fallback_reason"] = ans.fallback_reason
+        rows.append(row)
+        print(
+            f"[{mode}] {it.id:16s} tool={row.get('tool_correct')} num={row.get('numbers_correct')} "
+            f"ref={row.get('refusal_correct')} {ans.latency_ms}ms",
+            flush=True,
+        )
+        if mode == "llm":
+            time.sleep(pause)
     n_llm = sum(1 for r in rows if r["mode"] == "llm")
     return {
         "mode_requested": mode,

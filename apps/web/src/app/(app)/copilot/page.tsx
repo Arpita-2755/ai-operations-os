@@ -150,7 +150,9 @@ export default function CopilotPage() {
     mutationFn: ({ id, v }: { id: string; v: "up" | "down" }) =>
       api(`/copilot/${id}/feedback`, z.unknown(), { method: "POST", body: { feedback: v } }),
   });
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [turns.length, ask.isPending]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" }); // block body: an effect must return nothing or a cleanup
+  }, [turns.length, ask.isPending]);
 
   const submit = (text: string) => {
     const question = text.trim();
