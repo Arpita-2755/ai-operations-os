@@ -47,10 +47,19 @@ def create_users(tenant_id: uuid.UUID, users: list[UserSpec]) -> dict[str, uuid.
 def _upsert_user(db: Session, tenant_id: uuid.UUID, spec: UserSpec) -> uuid.UUID:
     user = db.execute(select(User).where(User.email == spec.email.lower())).scalar()
     if user is None:
-        user = User(tenant_id=tenant_id, email=spec.email.lower(), full_name=spec.full_name, role=spec.role.value,
-                    password_hash=hash_password(spec.password))
+        user = User(
+            tenant_id=tenant_id,
+            email=spec.email.lower(),
+            full_name=spec.full_name,
+            role=spec.role.value,
+            password_hash=hash_password(spec.password),
+        )
         db.add(user)
         db.flush()
     else:
-        user.full_name, user.role, user.password_hash = spec.full_name, spec.role.value, hash_password(spec.password)
+        user.full_name, user.role, user.password_hash = (
+            spec.full_name,
+            spec.role.value,
+            hash_password(spec.password),
+        )
     return user.id

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
-from typing import Any
+from typing import Any, ClassVar
 
 from sqlalchemy import (
     BigInteger,
@@ -58,7 +58,7 @@ class Vector(UserDefinedType[list[float]]):
 
 
 class Base(DeclarativeBase):
-    type_annotation_map = {dict[str, Any]: JSONB, list[Any]: JSONB}
+    type_annotation_map: ClassVar[dict[Any, Any]] = {dict[str, Any]: JSONB, list[Any]: JSONB}
 
 
 def _uuid() -> uuid.UUID:
@@ -160,8 +160,12 @@ class Sale(TenantMixin, Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     order_no: Mapped[str] = mapped_column(String(60))
     order_date: Mapped[date] = mapped_column(Date)
-    customer_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE"))
-    product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE"))
+    customer_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("customers.id", ondelete="CASCADE")
+    )
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE")
+    )
     quantity: Mapped[float] = mapped_column(Float)
     unit_price: Mapped[float] = mapped_column(Float)
     revenue: Mapped[float] = mapped_column(Float)
@@ -173,7 +177,9 @@ class InventorySnapshot(TenantMixin, Base):
     __tablename__ = "inventory_snapshots"
     __table_args__ = (UniqueConstraint("tenant_id", "product_id", "snapshot_date"),)
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE"))
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE")
+    )
     snapshot_date: Mapped[date] = mapped_column(Date)
     on_hand: Mapped[float] = mapped_column(Float)
     on_order: Mapped[float] = mapped_column(Float, default=0)
@@ -184,8 +190,12 @@ class PurchaseOrder(TenantMixin, Base):
     __table_args__ = (Index("ix_po_tenant_supplier_date", "tenant_id", "supplier_id", "order_date"),)
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     po_no: Mapped[str] = mapped_column(String(60))
-    supplier_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="CASCADE"))
-    product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE"))
+    supplier_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("suppliers.id", ondelete="CASCADE")
+    )
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("products.id", ondelete="CASCADE")
+    )
     order_date: Mapped[date] = mapped_column(Date)
     expected_date: Mapped[date] = mapped_column(Date)
     received_date: Mapped[date | None] = mapped_column(Date)
@@ -199,10 +209,14 @@ class Upload(TenantMixin, TimestampMixin, Base):
     __tablename__ = "uploads"
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
     filename: Mapped[str] = mapped_column(String(255))
-    entity: Mapped[str] = mapped_column(String(40))  # sales | products | customers | suppliers | inventory | purchase_orders
+    entity: Mapped[str] = mapped_column(
+        String(40)
+    )  # sales | products | customers | suppliers | inventory | purchase_orders
     sha256: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int] = mapped_column(Integer)
-    status: Mapped[str] = mapped_column(String(20), default="uploaded")  # uploaded | mapped | processed | failed
+    status: Mapped[str] = mapped_column(
+        String(20), default="uploaded"
+    )  # uploaded | mapped | processed | failed
     detected_columns: Mapped[list[Any] | None] = mapped_column(JSONB)
     mapping: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     rows_in: Mapped[int | None] = mapped_column(Integer)
@@ -217,7 +231,9 @@ class Upload(TenantMixin, TimestampMixin, Base):
 class RejectedRow(TenantMixin, Base):
     __tablename__ = "rejected_rows"
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    upload_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("uploads.id", ondelete="CASCADE"))
+    upload_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("uploads.id", ondelete="CASCADE")
+    )
     row_number: Mapped[int] = mapped_column(Integer)
     reasons: Mapped[list[Any]] = mapped_column(JSONB)
     raw: Mapped[dict[str, Any]] = mapped_column(JSONB)
@@ -242,7 +258,9 @@ class Prediction(TenantMixin, TimestampMixin, Base):
     __table_args__ = (Index("ix_pred_tenant_kind_entity", "tenant_id", "kind", "entity_id"),)
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     kind: Mapped[str] = mapped_column(String(30))  # forecast | stockout | churn | supplier_delay | anomaly
-    entity_type: Mapped[str] = mapped_column(String(20))  # product | customer | supplier | purchase_order | series
+    entity_type: Mapped[str] = mapped_column(
+        String(20)
+    )  # product | customer | supplier | purchase_order | series
     entity_id: Mapped[str] = mapped_column(String(64))
     target_date: Mapped[date | None] = mapped_column(Date)
     value: Mapped[float] = mapped_column(Float)  # point forecast, probability or anomaly score
@@ -262,7 +280,9 @@ class ActionItem(TenantMixin, TimestampMixin, Base):
     __tablename__ = "action_items"
     __table_args__ = (Index("ix_actions_tenant_status_priority", "tenant_id", "status", "priority"),)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
-    kind: Mapped[str] = mapped_column(String(30))  # stockout | churn | supplier_delay | anomaly | excess_stock
+    kind: Mapped[str] = mapped_column(
+        String(30)
+    )  # stockout | churn | supplier_delay | anomaly | excess_stock
     entity_type: Mapped[str] = mapped_column(String(20))
     entity_id: Mapped[str] = mapped_column(String(64))
     entity_label: Mapped[str] = mapped_column(String(200))
@@ -321,7 +341,9 @@ class Document(TenantMixin, TimestampMixin, Base):
 class DocumentChunk(TenantMixin, Base):
     __tablename__ = "document_chunks"
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"))
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE")
+    )
     chunk_no: Mapped[int] = mapped_column(Integer)
     page: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)

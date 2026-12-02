@@ -7,7 +7,7 @@ import pytest
 from tests.conftest import PASSWORD, auth_headers, login
 
 
-def test_health_and_security_headers(client) -> None:  # noqa: ANN001
+def test_health_and_security_headers(client) -> None:
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"
     assert r.headers["X-Content-Type-Options"] == "nosniff"
@@ -15,26 +15,26 @@ def test_health_and_security_headers(client) -> None:  # noqa: ANN001
     assert "X-Request-ID" in r.headers
 
 
-def test_metrics_prometheus_format(client) -> None:  # noqa: ANN001
+def test_metrics_prometheus_format(client) -> None:
     client.get("/health")
     body = client.get("/metrics").text
     assert "aiops_http_requests_total" in body and 'route="/health"' in body
 
 
-def test_protected_endpoint_requires_token(client) -> None:  # noqa: ANN001
+def test_protected_endpoint_requires_token(client) -> None:
     assert client.get("/analytics/kpis").status_code == 401
     assert client.get("/analytics/kpis", headers={"Authorization": "Bearer garbage"}).status_code == 401
 
 
 @pytest.mark.db
-def test_ready_reports_db(client, migrated_db) -> None:  # noqa: ANN001
+def test_ready_reports_db(client, migrated_db) -> None:
     r = client.get("/ready")
     assert r.status_code == 200
     assert r.json()["checks"]["migration"] == "0001"
 
 
 @pytest.mark.db
-def test_login_wrong_password_and_unknown_user_same_error(client, two_tenants) -> None:  # noqa: ANN001
+def test_login_wrong_password_and_unknown_user_same_error(client, two_tenants) -> None:
     a = client.post("/auth/login", json={"email": "owner@alpha.example.com", "password": "wrong"})
     b = client.post("/auth/login", json={"email": "nobody@alpha.example.com", "password": "wrong"})
     assert a.status_code == b.status_code == 401
@@ -42,7 +42,7 @@ def test_login_wrong_password_and_unknown_user_same_error(client, two_tenants) -
 
 
 @pytest.mark.db
-def test_login_me_refresh_rotation_logout(client, two_tenants) -> None:  # noqa: ANN001
+def test_login_me_refresh_rotation_logout(client, two_tenants) -> None:
     tokens = login(client, "ops_manager@alpha.example.com")
     me = client.get("/auth/me", headers={"Authorization": f"Bearer {tokens['access_token']}"}).json()
     assert me["role"] == "ops_manager" and me["tenant_name"].startswith("Tenant Alpha")
@@ -54,18 +54,20 @@ def test_login_me_refresh_rotation_logout(client, two_tenants) -> None:  # noqa:
     assert client.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
 
     nt = new.json()
-    r = client.post("/auth/logout", json={"refresh_token": nt["refresh_token"]},
-                    headers={"Authorization": f"Bearer {nt['access_token']}"})
+    r = client.post(
+        "/auth/logout",
+        json={"refresh_token": nt["refresh_token"]},
+        headers={"Authorization": f"Bearer {nt['access_token']}"},
+    )
     assert r.status_code == 204
     assert client.post("/auth/refresh", json={"refresh_token": nt["refresh_token"]}).status_code == 401
 
 
 @pytest.mark.db
-def test_login_is_audited(client, two_tenants) -> None:  # noqa: ANN001
-    from sqlalchemy import select
-
+def test_login_is_audited(client, two_tenants) -> None:
     from app.db import tenant_session
     from app.models import AuditLog
+    from sqlalchemy import select
 
     login(client, "owner@beta.example.com", PASSWORD)
     with tenant_session(two_tenants["beta"]["tenant_id"]) as db:
@@ -87,7 +89,12 @@ def test_permission_matrix_rules() -> None:
 
 
 @pytest.mark.db
-def test_rbac_enforced_on_api(client, two_tenants) -> None:  # noqa: ANN001
+def test_rbac_enforced_on_api(client, two_tenants) -> None:
     # every role may view the dashboard
     for role in ("owner", "ops_manager", "sales_manager", "analyst_admin"):
-        assert client.get("/analytics/kpis", headers=auth_headers(client, f"{role}@alpha.example.com")).status_code == 200
+        assert (
+            client.get(
+                "/analytics/kpis", headers=auth_headers(client, f"{role}@alpha.example.com")
+            ).status_code
+            == 200
+        )

@@ -25,7 +25,7 @@ os.environ.setdefault("LLM_MODE", "fallback")
 os.environ.setdefault("RATE_LIMIT_LOGIN", "1000/minute")
 os.environ.setdefault("RATE_LIMIT_DEFAULT", "10000/minute")
 
-PASSWORD = "Test-Passw0rd!"  # noqa: S105 - synthetic test credential
+PASSWORD = "Test-Passw0rd!"
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
@@ -46,8 +46,12 @@ def migrated_db() -> Iterator[str]:
     with eng.begin() as c:
         has = c.execute(text("SELECT to_regclass('public.alembic_version')")).scalar()
     if not has:
-        subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT / "apps/api", check=True,
-                       env={**os.environ, "DATABASE_URL": TEST_DB})
+        subprocess.run(
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
+            cwd=ROOT / "apps/api",
+            check=True,
+            env={**os.environ, "DATABASE_URL": TEST_DB},
+        )
     with eng.begin() as c:  # clean slate (TRUNCATE does not fire the audit row trigger)
         c.execute(text("TRUNCATE tenants CASCADE"))
     eng.dispose()
@@ -68,19 +72,18 @@ def two_tenants(migrated_db: str) -> dict[str, dict[str, object]]:
 
 
 @pytest.fixture(scope="session")
-def client(migrated_db: str):  # noqa: ANN201
-    from fastapi.testclient import TestClient
-
+def client():
     from app.main import app
+    from fastapi.testclient import TestClient
 
     return TestClient(app)
 
 
-def login(client, email: str, password: str = PASSWORD) -> dict[str, str]:  # noqa: ANN001
+def login(client, email: str, password: str = PASSWORD) -> dict[str, str]:
     r = client.post("/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
     return r.json()
 
 
-def auth_headers(client, email: str) -> dict[str, str]:  # noqa: ANN001
+def auth_headers(client, email: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {login(client, email)['access_token']}"}

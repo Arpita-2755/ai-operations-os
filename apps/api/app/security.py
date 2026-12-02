@@ -58,10 +58,14 @@ def create_access_token(p: Principal) -> str:
 
 def decode_access_token(token: str) -> Principal:
     s = get_settings()
-    claims = jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm], options={"require": ["exp", "sub", "tid"]})
+    claims = jwt.decode(
+        token, s.jwt_secret, algorithms=[s.jwt_algorithm], options={"require": ["exp", "sub", "tid"]}
+    )
     if claims.get("type") != "access":
         raise jwt.InvalidTokenError("not an access token")
-    return Principal(uuid.UUID(claims["sub"]), uuid.UUID(claims["tid"]), claims["role"], claims.get("email", ""))
+    return Principal(
+        uuid.UUID(claims["sub"]), uuid.UUID(claims["tid"]), claims["role"], claims.get("email", "")
+    )
 
 
 def new_refresh_token() -> tuple[str, str]:

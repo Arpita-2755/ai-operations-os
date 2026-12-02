@@ -45,7 +45,9 @@ def _apply_tenant_context(session: Session, tenant_id: uuid.UUID | str) -> None:
     if not role.replace("_", "").isalnum():  # role name is interpolated (cannot be a bind parameter)
         raise ValueError("invalid app_db_role")
     session.execute(text(f"SET LOCAL ROLE {role}"))
-    session.execute(text("SELECT set_config('app.tenant_id', :tid, true)"), {"tid": str(uuid.UUID(str(tenant_id)))})
+    session.execute(
+        text("SELECT set_config('app.tenant_id', :tid, true)"), {"tid": str(uuid.UUID(str(tenant_id)))}
+    )
 
 
 @contextmanager

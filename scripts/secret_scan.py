@@ -3,6 +3,7 @@
 Scans the given files (default: git staged + tracked files) for high-risk token patterns and for any literal
 value from the local deploy-credentials file. Exits 1 on findings. Never prints the secret itself.
 """
+
 from __future__ import annotations
 
 import re
@@ -17,12 +18,32 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     "openai_like_key": re.compile(r"\bsk-(?:or-|proj-)?[A-Za-z0-9_-]{32,}\b"),
     "google_api_key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
     "aws_access_key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    "postgres_url_with_password": re.compile(r"postgres(?:ql)?(?:\+\w+)?://[^:\s/]+:(?!aiops@|postgres@|password@|test@)[^@\s]{8,}@[^\s]*(neon\.tech|supabase\.co|render\.com|amazonaws\.com)"),
+    "postgres_url_with_password": re.compile(
+        r"postgres(?:ql)?(?:\+\w+)?://[^:\s/]+:(?!aiops@|postgres@|password@|test@)[^@\s]{8,}@[^\s]*(neon\.tech|supabase\.co|render\.com|amazonaws\.com)"
+    ),
     "vercel_token_assignment": re.compile(r"VERCEL_TOKEN\s*[=:]\s*['\"]?[A-Za-z0-9]{20,}"),
     "private_key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 }
-SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".pptx", ".docx", ".doc", ".zip", ".pkl", ".joblib",
-                 ".onnx", ".parquet", ".xlsx", ".ico", ".woff", ".woff2", ".bundle"}
+SKIP_SUFFIXES = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".pdf",
+    ".pptx",
+    ".docx",
+    ".doc",
+    ".zip",
+    ".pkl",
+    ".joblib",
+    ".onnx",
+    ".parquet",
+    ".xlsx",
+    ".ico",
+    ".woff",
+    ".woff2",
+    ".bundle",
+}
 
 
 def _deploy_values(repo: Path) -> list[str]:
@@ -34,7 +55,9 @@ def _deploy_values(repo: Path) -> list[str]:
                     key, v = line.split("=", 1)
                     v = v.strip().strip('"').strip("'")
                     # usernames / base URLs are public identifiers, only secrets are checked
-                    if len(v) >= 16 and not key.strip().startswith(("GITHUB_USER_", "HF_USERNAME", "LLM_BASE_URL", "LLM_MODEL")):
+                    if len(v) >= 16 and not key.strip().startswith(
+                        ("GITHUB_USER_", "HF_USERNAME", "LLM_BASE_URL", "LLM_MODEL")
+                    ):
                         vals.append(v)
     return vals
 
@@ -44,7 +67,13 @@ def main(argv: list[str]) -> int:
     if argv:
         files = [Path(a) for a in argv]
     else:
-        out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=repo, capture_output=True, text=True, check=True)
+        out = subprocess.run(
+            ["git", "ls-files", "-co", "--exclude-standard"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
         files = [repo / f for f in out.stdout.splitlines() if f]
     secrets = _deploy_values(repo)
     findings = 0

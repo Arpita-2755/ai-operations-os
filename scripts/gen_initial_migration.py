@@ -12,10 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api"))
 
+from app.models import TENANT_TABLES, Base  # noqa: E402
 from sqlalchemy.dialects import postgresql  # noqa: E402
 from sqlalchemy.schema import CreateIndex, CreateTable  # noqa: E402
-
-from app.models import TENANT_TABLES, Base  # noqa: E402
 
 dialect = postgresql.dialect()
 stmts: list[str] = []

@@ -39,7 +39,7 @@ class RefreshIn(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     refresh_token: str
-    token_type: str = "bearer"
+    token_type: str = "bearer"  # noqa: S105 - OAuth2 token type, not a secret
     expires_in: int
 
 
@@ -67,7 +67,9 @@ def _issue(principal: Principal) -> TokenOut:
             )
         )
     return TokenOut(
-        access_token=create_access_token(principal), refresh_token=refresh, expires_in=s.access_token_minutes * 60
+        access_token=create_access_token(principal),
+        refresh_token=refresh,
+        expires_in=s.access_token_minutes * 60,
     )
 
 
@@ -83,7 +85,9 @@ def login(request: Request, body: LoginIn) -> TokenOut:
     tokens = _issue(principal)
     with tenant_session(principal.tenant_id) as db:
         db.execute(update(User).where(User.id == principal.user_id).values(last_login_at=datetime.now(UTC)))
-        audit(db, principal, "auth.login", entity_type="user", entity_id=str(principal.user_id), request=request)
+        audit(
+            db, principal, "auth.login", entity_type="user", entity_id=str(principal.user_id), request=request
+        )
     return tokens
 
 
@@ -100,7 +104,9 @@ def refresh(request: Request, body: RefreshIn) -> TokenOut:
         if user is None or not user.is_active:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User disabled")
         # rotation: the presented token can never be used again
-        db.execute(update(RefreshToken).where(RefreshToken.id == row["id"]).values(revoked_at=datetime.now(UTC)))
+        db.execute(
+            update(RefreshToken).where(RefreshToken.id == row["id"]).values(revoked_at=datetime.now(UTC))
+        )
         principal = Principal(user.id, user.tenant_id, user.role, user.email)
     return _issue(principal)
 
@@ -113,7 +119,14 @@ def logout(request: Request, body: RefreshIn, principal: Principal = Depends(cur
             .where(RefreshToken.token_hash == hash_refresh_token(body.refresh_token))
             .values(revoked_at=datetime.now(UTC))
         )
-        audit(db, principal, "auth.logout", entity_type="user", entity_id=str(principal.user_id), request=request)
+        audit(
+            db,
+            principal,
+            "auth.logout",
+            entity_type="user",
+            entity_id=str(principal.user_id),
+            request=request,
+        )
 
 
 @router.get("/me", response_model=MeOut)

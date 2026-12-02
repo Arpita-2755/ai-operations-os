@@ -40,8 +40,18 @@ def kpis(window_days: int = Query(30, ge=7, le=365), db: Session = Depends(tenan
     products = db.execute(select(func.count(Product.id))).scalar_one()
     customers = db.execute(select(func.count(Customer.id))).scalar_one()
     if as_of is None:
-        return KpiSummary(as_of=None, window_days=window_days, revenue=0, revenue_prev=0, revenue_change_pct=None,
-                          orders=0, units=0, active_customers=0, products=products, customers=customers)
+        return KpiSummary(
+            as_of=None,
+            window_days=window_days,
+            revenue=0,
+            revenue_prev=0,
+            revenue_change_pct=None,
+            orders=0,
+            units=0,
+            active_customers=0,
+            products=products,
+            customers=customers,
+        )
     start = as_of - timedelta(days=window_days - 1)
     prev_start = start - timedelta(days=window_days)
     cur = db.execute(

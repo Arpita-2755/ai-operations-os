@@ -19,21 +19,23 @@ pytestmark = pytest.mark.db
 
 
 @pytest.fixture(scope="module")
-def products(two_tenants):  # noqa: ANN001, ANN201
+def products(two_tenants):
     from app.db import tenant_session
     from app.models import Product
 
     ids = {}
     for slug, info in two_tenants.items():
         with tenant_session(info["tenant_id"]) as db:
-            p = Product(tenant_id=info["tenant_id"], sku=f"SKU-{slug}-1", name=f"{slug} widget", unit_price=10)
+            p = Product(
+                tenant_id=info["tenant_id"], sku=f"SKU-{slug}-1", name=f"{slug} widget", unit_price=10
+            )
             db.add(p)
             db.flush()
             ids[slug] = p.id
     return ids
 
 
-def test_tenant_sees_only_own_rows(two_tenants, products) -> None:  # noqa: ANN001
+def test_tenant_sees_only_own_rows(two_tenants, products) -> None:
     from app.db import tenant_session
     from app.models import Product, User
 
@@ -44,7 +46,7 @@ def test_tenant_sees_only_own_rows(two_tenants, products) -> None:  # noqa: ANN0
     assert emails and all(e.endswith("@alpha.example.com") for e in emails)
 
 
-def test_cannot_read_other_tenant_row_by_primary_key(two_tenants, products) -> None:  # noqa: ANN001
+def test_cannot_read_other_tenant_row_by_primary_key(two_tenants, products) -> None:
     from app.db import tenant_session
     from app.models import Product
 
@@ -52,17 +54,20 @@ def test_cannot_read_other_tenant_row_by_primary_key(two_tenants, products) -> N
         assert db.get(Product, products["beta"]) is None
 
 
-def test_cannot_insert_row_for_other_tenant(two_tenants) -> None:  # noqa: ANN001
+def test_cannot_insert_row_for_other_tenant(two_tenants) -> None:
     from app.db import tenant_session
     from app.models import Product
 
-    with pytest.raises((DBAPIError, ProgrammingError)) as exc, tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
+    with (
+        pytest.raises((DBAPIError, ProgrammingError)) as exc,
+        tenant_session(two_tenants["alpha"]["tenant_id"]) as db,
+    ):
         db.add(Product(tenant_id=two_tenants["beta"]["tenant_id"], sku="EVIL-1", name="smuggled"))
         db.flush()
     assert "row-level security" in str(exc.value).lower()
 
 
-def test_cannot_update_or_delete_other_tenant_rows(two_tenants, products) -> None:  # noqa: ANN001
+def test_cannot_update_or_delete_other_tenant_rows(two_tenants, products) -> None:
     from app.db import tenant_session
 
     with tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
@@ -71,18 +76,26 @@ def test_cannot_update_or_delete_other_tenant_rows(two_tenants, products) -> Non
         assert upd.rowcount == 0
         assert dele.rowcount == 0
     with tenant_session(two_tenants["beta"]["tenant_id"]) as db:
-        assert db.execute(text("SELECT name FROM products WHERE id=:i"), {"i": products["beta"]}).scalar() == "beta widget"
+        assert (
+            db.execute(text("SELECT name FROM products WHERE id=:i"), {"i": products["beta"]}).scalar()
+            == "beta widget"
+        )
 
 
-def test_cannot_move_own_row_into_other_tenant(two_tenants, products) -> None:  # noqa: ANN001
+def test_cannot_move_own_row_into_other_tenant(two_tenants, products) -> None:
     from app.db import tenant_session
 
-    with pytest.raises((DBAPIError, ProgrammingError)), tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
-        db.execute(text("UPDATE products SET tenant_id=:b WHERE id=:i"),
-                   {"b": two_tenants["beta"]["tenant_id"], "i": products["alpha"]})
+    with (
+        pytest.raises((DBAPIError, ProgrammingError)),
+        tenant_session(two_tenants["alpha"]["tenant_id"]) as db,
+    ):
+        db.execute(
+            text("UPDATE products SET tenant_id=:b WHERE id=:i"),
+            {"b": two_tenants["beta"]["tenant_id"], "i": products["alpha"]},
+        )
 
 
-def test_app_role_without_tenant_context_sees_nothing(migrated_db, two_tenants, products) -> None:  # noqa: ANN001
+def test_app_role_without_tenant_context_sees_nothing(migrated_db, two_tenants, products) -> None:
     from app.db import system_session
 
     with system_session() as db:
@@ -92,7 +105,7 @@ def test_app_role_without_tenant_context_sees_nothing(migrated_db, two_tenants, 
         db.rollback()
 
 
-def test_app_role_cannot_call_auth_bypass_functions(migrated_db) -> None:  # noqa: ANN001
+def test_app_role_cannot_call_auth_bypass_functions(migrated_db) -> None:
     from app.db import system_session
 
     with pytest.raises((DBAPIError, ProgrammingError)) as exc, system_session() as db:
@@ -101,15 +114,15 @@ def test_app_role_cannot_call_auth_bypass_functions(migrated_db) -> None:  # noq
     assert "permission denied" in str(exc.value).lower()
 
 
-def test_tenant_context_cannot_be_overridden_by_sql_comment_injection(two_tenants) -> None:  # noqa: ANN001
+def test_tenant_context_cannot_be_overridden_by_sql_comment_injection(two_tenants) -> None:
     from app.db import tenant_session
 
-    with pytest.raises(ValueError):  # tenant id is parsed as UUID before reaching SQL
-        with tenant_session(f"{two_tenants['alpha']['tenant_id']}' OR '1'='1"):
-            pass
+    # tenant id is parsed as a UUID before it reaches SQL
+    with pytest.raises(ValueError), tenant_session(f"{two_tenants['alpha']['tenant_id']}' OR '1'='1"):
+        pass
 
 
-def test_audit_log_is_append_only(two_tenants) -> None:  # noqa: ANN001
+def test_audit_log_is_append_only(two_tenants) -> None:
     from app.db import tenant_session
     from app.models import AuditLog
 
@@ -120,19 +133,29 @@ def test_audit_log_is_append_only(two_tenants) -> None:  # noqa: ANN001
         with pytest.raises((DBAPIError, ProgrammingError)), tenant_session(tid) as db:
             db.execute(text(stmt))
     with tenant_session(tid) as db:
-        assert db.execute(select(func.count()).select_from(AuditLog).where(AuditLog.action == "tampered")).scalar() == 0
+        assert (
+            db.execute(
+                select(func.count()).select_from(AuditLog).where(AuditLog.action == "tampered")
+            ).scalar()
+            == 0
+        )
 
 
-def test_api_kpis_are_tenant_scoped(client, two_tenants, products) -> None:  # noqa: ANN001
+def test_api_kpis_are_tenant_scoped(client, two_tenants, products) -> None:
     r = client.get("/analytics/kpis", headers=auth_headers(client, "owner@alpha.example.com"))
     assert r.status_code == 200
     assert r.json()["products"] == 1  # beta's product is invisible
 
 
-def test_forged_token_for_other_tenant_is_rejected(client, two_tenants) -> None:  # noqa: ANN001
+def test_forged_token_for_other_tenant_is_rejected(client, two_tenants) -> None:
     forged = jwt.encode(
-        {"sub": str(uuid.uuid4()), "tid": str(two_tenants["beta"]["tenant_id"]), "role": "owner", "type": "access",
-         "exp": 9999999999},
+        {
+            "sub": str(uuid.uuid4()),
+            "tid": str(two_tenants["beta"]["tenant_id"]),
+            "role": "owner",
+            "type": "access",
+            "exp": 9999999999,
+        },
         "attacker-guessed-secret",
         algorithm="HS256",
     )
@@ -140,8 +163,17 @@ def test_forged_token_for_other_tenant_is_rejected(client, two_tenants) -> None:
     assert r.status_code == 401
 
 
-def test_alg_none_token_rejected(client, two_tenants) -> None:  # noqa: ANN001
-    token = jwt.encode({"sub": str(uuid.uuid4()), "tid": str(two_tenants["beta"]["tenant_id"]), "role": "owner",
-                        "type": "access", "exp": 9999999999}, key=None, algorithm="none")
+def test_alg_none_token_rejected(client, two_tenants) -> None:
+    token = jwt.encode(
+        {
+            "sub": str(uuid.uuid4()),
+            "tid": str(two_tenants["beta"]["tenant_id"]),
+            "role": "owner",
+            "type": "access",
+            "exp": 9999999999,
+        },
+        key=None,
+        algorithm="none",
+    )
     r = client.get("/analytics/kpis", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401

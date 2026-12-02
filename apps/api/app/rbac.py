@@ -36,21 +36,54 @@ PERMISSIONS: dict[Role, frozenset[Perm]] = {
     # Owner/Director: sees everything, decides actions; user admin stays with analyst_admin + owner.
     Role.OWNER: frozenset(_ALL),
     # Operations Manager: inventory, supplier, order intelligence; decides operational actions.
-    Role.OPS_MANAGER: frozenset({
-        Perm.VIEW_DASHBOARD, Perm.VIEW_SALES, Perm.VIEW_INVENTORY, Perm.VIEW_FORECASTS, Perm.VIEW_SUPPLIERS,
-        Perm.VIEW_ANOMALIES, Perm.VIEW_ACTIONS, Perm.DECIDE_ACTIONS, Perm.VIEW_DOCUMENTS, Perm.USE_COPILOT,
-    }),
+    Role.OPS_MANAGER: frozenset(
+        {
+            Perm.VIEW_DASHBOARD,
+            Perm.VIEW_SALES,
+            Perm.VIEW_INVENTORY,
+            Perm.VIEW_FORECASTS,
+            Perm.VIEW_SUPPLIERS,
+            Perm.VIEW_ANOMALIES,
+            Perm.VIEW_ACTIONS,
+            Perm.DECIDE_ACTIONS,
+            Perm.VIEW_DOCUMENTS,
+            Perm.USE_COPILOT,
+        }
+    ),
     # Sales/Account Manager: customer risk and follow-ups.
-    Role.SALES_MANAGER: frozenset({
-        Perm.VIEW_DASHBOARD, Perm.VIEW_SALES, Perm.VIEW_CUSTOMERS, Perm.VIEW_FORECASTS, Perm.VIEW_ANOMALIES,
-        Perm.VIEW_ACTIONS, Perm.DECIDE_ACTIONS, Perm.VIEW_DOCUMENTS, Perm.USE_COPILOT,
-    }),
+    Role.SALES_MANAGER: frozenset(
+        {
+            Perm.VIEW_DASHBOARD,
+            Perm.VIEW_SALES,
+            Perm.VIEW_CUSTOMERS,
+            Perm.VIEW_FORECASTS,
+            Perm.VIEW_ANOMALIES,
+            Perm.VIEW_ACTIONS,
+            Perm.DECIDE_ACTIONS,
+            Perm.VIEW_DOCUMENTS,
+            Perm.USE_COPILOT,
+        }
+    ),
     # Analyst/Admin: data imports, reports, users, permissions, audit; cannot approve business actions.
-    Role.ANALYST_ADMIN: frozenset({
-        Perm.VIEW_DASHBOARD, Perm.VIEW_SALES, Perm.VIEW_INVENTORY, Perm.VIEW_FORECASTS, Perm.VIEW_CUSTOMERS,
-        Perm.VIEW_SUPPLIERS, Perm.VIEW_ANOMALIES, Perm.VIEW_ACTIONS, Perm.UPLOAD_DATA, Perm.MANAGE_DOCUMENTS,
-        Perm.VIEW_DOCUMENTS, Perm.USE_COPILOT, Perm.MANAGE_USERS, Perm.VIEW_AUDIT, Perm.RUN_JOBS,
-    }),
+    Role.ANALYST_ADMIN: frozenset(
+        {
+            Perm.VIEW_DASHBOARD,
+            Perm.VIEW_SALES,
+            Perm.VIEW_INVENTORY,
+            Perm.VIEW_FORECASTS,
+            Perm.VIEW_CUSTOMERS,
+            Perm.VIEW_SUPPLIERS,
+            Perm.VIEW_ANOMALIES,
+            Perm.VIEW_ACTIONS,
+            Perm.UPLOAD_DATA,
+            Perm.MANAGE_DOCUMENTS,
+            Perm.VIEW_DOCUMENTS,
+            Perm.USE_COPILOT,
+            Perm.MANAGE_USERS,
+            Perm.VIEW_AUDIT,
+            Perm.RUN_JOBS,
+        }
+    ),
 }
 
 # Which action kinds each role may decide (owner: all).

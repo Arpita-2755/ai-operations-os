@@ -18,7 +18,12 @@ _START = time.time()
 @router.get("/health")
 def health() -> dict[str, object]:
     s = get_settings()
-    return {"status": "ok", "service": s.app_name, "version": s.git_sha, "uptime_s": round(time.time() - _START, 1)}
+    return {
+        "status": "ok",
+        "service": s.app_name,
+        "version": s.git_sha,
+        "uptime_s": round(time.time() - _START, 1),
+    }
 
 
 @router.get("/ready")
@@ -29,7 +34,9 @@ def ready(response: Response) -> dict[str, object]:
         with system_session() as db:
             rev = db.execute(text("SELECT version_num FROM alembic_version")).scalar()
             vec = db.execute(text("SELECT extversion FROM pg_extension WHERE extname='vector'")).scalar()
-        checks.update(database="ok", migration=rev, pgvector=vec, db_ms=round((time.perf_counter() - t0) * 1000))
+        checks.update(
+            database="ok", migration=rev, pgvector=vec, db_ms=round((time.perf_counter() - t0) * 1000)
+        )
     except Exception as exc:  # noqa: BLE001 - readiness reports, never raises
         checks["database"] = f"error: {type(exc).__name__}"
         response.status_code = 503

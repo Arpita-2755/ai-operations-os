@@ -22,9 +22,16 @@ LABELS = {
     "work-package": ("c5def5", "Planned work package"),
 }
 MILESTONES = {
-    "P0": "P0 Pre-flight + bootstrap", "P1": "P1 Planning + architecture", "P2": "P2 Walking skeleton (v0.1)",
-    "P3": "P3 Data layer (v0.2)", "P4": "P4 ML (v0.3)", "P5": "P5 Copilot + RAG (v0.4)", "P6": "P6 Frontend",
-    "P7": "P7 Integration + hardening (v0.5)", "P9": "P9 Evidence capture", "P10": "P10 Report + deliverables",
+    "P0": "P0 Pre-flight + bootstrap",
+    "P1": "P1 Planning + architecture",
+    "P2": "P2 Walking skeleton (v0.1)",
+    "P3": "P3 Data layer (v0.2)",
+    "P4": "P4 ML (v0.3)",
+    "P5": "P5 Copilot + RAG (v0.4)",
+    "P6": "P6 Frontend",
+    "P7": "P7 Integration + hardening (v0.5)",
+    "P9": "P9 Evidence capture",
+    "P10": "P10 Report + deliverables",
     "P11": "P11 Final QA + handoff (v1.0)",
 }
 
@@ -42,11 +49,16 @@ def main() -> None:
     repo = gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner").strip()
     for name, (color, desc) in LABELS.items():
         gh("label", "create", name, "--color", color, "--description", desc, "--force")
-    existing_ms = {m["title"]: m["number"] for m in json.loads(gh("api", f"repos/{repo}/milestones?state=all&per_page=100"))}
+    existing_ms = {
+        m["title"]: m["number"]
+        for m in json.loads(gh("api", f"repos/{repo}/milestones?state=all&per_page=100"))
+    }
     for title in MILESTONES.values():
         if title not in existing_ms:
             gh("api", f"repos/{repo}/milestones", "-f", f"title={title}")
-    issues = json.loads(gh("issue", "list", "--state", "all", "--limit", "300", "--json", "number,title,state"))
+    issues = json.loads(
+        gh("issue", "list", "--state", "all", "--limit", "300", "--json", "number,title,state")
+    )
     by_wp = {i["title"].split(" ")[0]: i for i in issues}
     data = yaml.safe_load((ROOT / "docs/memory/wp_backlog.yaml").read_text(encoding="utf-8"))["wps"]
     for w in data:
@@ -57,13 +69,31 @@ def main() -> None:
             f"**Acceptance criteria:** {w['accept']}\n\n_Rendered from `docs/memory/wp_backlog.yaml`._"
         )
         if w["id"] not in by_wp:
-            gh("issue", "create", "--title", title, "--body", body, "--label", f"dept:{w['dept']}",
-               "--label", "work-package", "--milestone", MILESTONES[w["phase"]])
+            gh(
+                "issue",
+                "create",
+                "--title",
+                title,
+                "--body",
+                body,
+                "--label",
+                f"dept:{w['dept']}",
+                "--label",
+                "work-package",
+                "--milestone",
+                MILESTONES[w["phase"]],
+            )
             print("created", w["id"])
         else:
             issue = by_wp[w["id"]]
             if w["status"] in ("done", "cut") and issue["state"] == "OPEN":
-                gh("issue", "close", str(issue["number"]), "--reason", "completed" if w["status"] == "done" else "not planned")
+                gh(
+                    "issue",
+                    "close",
+                    str(issue["number"]),
+                    "--reason",
+                    "completed" if w["status"] == "done" else "not planned",
+                )
                 print("closed", w["id"])
 
 

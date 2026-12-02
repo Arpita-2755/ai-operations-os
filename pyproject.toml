@@ -11,11 +11,12 @@ extend-exclude = ["notebooks", "apps/web", ".tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "BLE", "SIM", "RUF"]
-ignore = ["S101", "RUF001", "RUF002", "RUF003", "S311", "B008"]
+ignore = ["E501", "S101", "RUF001", "RUF002", "RUF003", "S311", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "BLE"]
-"scripts/**" = ["S603", "S607", "BLE001"]
+"scripts/**" = ["S603", "S607", "BLE001", "E501", "S608"]
+"apps/api/alembic/**" = ["E501", "S608"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "apps/api"]
