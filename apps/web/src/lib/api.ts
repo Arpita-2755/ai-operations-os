@@ -118,6 +118,8 @@ export async function api<T extends z.ZodType>(
   if (res.status === 401 && auth) {
     tokenStore.clear();
     if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+      // Not a component (no router here); a full reload after session loss is intended.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
   }

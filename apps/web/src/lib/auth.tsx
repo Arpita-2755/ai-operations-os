@@ -15,42 +15,43 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+async function fetchMe(): Promise<Me | null> {
+  if (!tokenStore.access) return null;
+  try {
+    return await api("/auth/me", MeSchema);
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadMe = useCallback(async () => {
-    if (!tokenStore.access) {
-      setMe(null);
-      setLoading(false);
-      return;
-    }
-    try {
-      setMe(await api("/auth/me", MeSchema));
-    } catch {
-      setMe(null);
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    let cancelled = false;
+    void fetchMe().then((user) => {
+      if (!cancelled) {
+        setMe(user);
+        setLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    void loadMe();
-  }, [loadMe]);
-
-  const login = useCallback(
-    async (email: string, password: string) => {
-      const t = await api("/auth/login", TokenSchema, {
-        method: "POST",
-        body: { email, password },
-        auth: false,
-      });
-      tokenStore.set(t.access_token, t.refresh_token);
-      setLoading(true);
-      await loadMe();
-    },
-    [loadMe],
-  );
+  const login = useCallback(async (email: string, password: string) => {
+    const t = await api("/auth/login", TokenSchema, {
+      method: "POST",
+      body: { email, password },
+      auth: false,
+    });
+    tokenStore.set(t.access_token, t.refresh_token);
+    const user = await fetchMe();
+    if (!user) throw new Error("Signed in, but the profile could not be loaded. Please retry.");
+    setMe(user);
+  }, []);
 
   const logout = useCallback(async () => {
     const refresh = tokenStore.refresh;
