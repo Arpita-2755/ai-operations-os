@@ -59,8 +59,17 @@ def create_app() -> FastAPI:
         logger.exception("unhandled error", extra={"request_id": rid, "path": request.url.path})
         return JSONResponse({"detail": "Internal server error", "request_id": rid}, status_code=500)
 
-    for r in (health.router, auth.router, analytics.router, intelligence.router, actions.router, admin.router,
-              uploads.router, documents.router, copilot.router):
+    for r in (
+        health.router,
+        auth.router,
+        analytics.router,
+        intelligence.router,
+        actions.router,
+        admin.router,
+        uploads.router,
+        documents.router,
+        copilot.router,
+    ):
         app.include_router(r)
     return app
 

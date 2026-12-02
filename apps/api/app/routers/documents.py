@@ -35,7 +35,9 @@ class DocumentOut(BaseModel):
     chunks: int = 0
 
 
-def ingest_pdf(db: Session, principal: Principal, filename: str, content: bytes, prefer_llm: bool) -> Document:
+def ingest_pdf(
+    db: Session, principal: Principal, filename: str, content: bytes, prefer_llm: bool
+) -> Document:
     """Shared by the API and the seeding script."""
     from copilot.extract import classify, extract
     from copilot.rag import extract_pages, index_document
@@ -47,10 +49,19 @@ def ingest_pdf(db: Session, principal: Principal, filename: str, content: bytes,
     pages = extract_pages(content)
     body = "\n".join(pages)
     ex = extract(body, prefer_llm=prefer_llm)
-    doc = Document(tenant_id=principal.tenant_id, filename=filename[:255], doc_type=classify(body), sha256=sha,
-                   size_bytes=len(content), pages=len(pages), extracted=ex.get("fields"),
-                   extraction_status=ex["status"], extraction_method=ex.get("method"), content=content,
-                   uploaded_by=principal.user_id)
+    doc = Document(
+        tenant_id=principal.tenant_id,
+        filename=filename[:255],
+        doc_type=classify(body),
+        sha256=sha,
+        size_bytes=len(content),
+        pages=len(pages),
+        extracted=ex.get("fields"),
+        extraction_status=ex["status"],
+        extraction_method=ex.get("method"),
+        content=content,
+        uploaded_by=principal.user_id,
+    )
     db.add(doc)
     db.flush()
     index_document(db, principal.tenant_id, doc.id, content)
@@ -73,28 +84,43 @@ async def upload(
         raise HTTPException(415, "Only PDF documents are accepted (content is not a PDF)")
     try:
         doc = ingest_pdf(db, principal, file.filename or "document.pdf", content, use_llm)
-    except Exception as exc:  # noqa: BLE001 - malformed PDFs raise many types
+    except Exception as exc:
         raise HTTPException(422, f"Could not read this PDF ({type(exc).__name__})") from exc
-    audit(db, principal, "document.upload", entity_type="document", entity_id=str(doc.id), request=request,
-          details={"filename": doc.filename, "doc_type": doc.doc_type, "extraction": doc.extraction_status})
-    n = db.execute(select(func.count()).select_from(DocumentChunk).where(DocumentChunk.document_id == doc.id)).scalar()
+    audit(
+        db,
+        principal,
+        "document.upload",
+        entity_type="document",
+        entity_id=str(doc.id),
+        request=request,
+        details={"filename": doc.filename, "doc_type": doc.doc_type, "extraction": doc.extraction_status},
+    )
+    n = db.execute(
+        select(func.count()).select_from(DocumentChunk).where(DocumentChunk.document_id == doc.id)
+    ).scalar()
     return DocumentOut.model_validate(doc, from_attributes=True).model_copy(update={"chunks": n})
 
 
 @router.get("", response_model=list[DocumentOut], dependencies=[Depends(require(Perm.VIEW_DOCUMENTS))])
-def list_documents(doc_type: str | None = None, limit: int = Query(300, le=1000),
-                   db: Session = Depends(tenant_db)) -> list[DocumentOut]:
+def list_documents(
+    doc_type: str | None = None, limit: int = Query(300, le=1000), db: Session = Depends(tenant_db)
+) -> list[DocumentOut]:
     q = select(Document).order_by(Document.created_at.desc(), Document.filename).limit(limit)
     if doc_type:
         q = q.where(Document.doc_type == doc_type)
     counts = dict(db.execute(text("SELECT document_id, count(*) FROM document_chunks GROUP BY 1")).all())
-    return [DocumentOut.model_validate(d, from_attributes=True).model_copy(update={"chunks": counts.get(d.id, 0)})
-            for d in db.execute(q).scalars()]
+    return [
+        DocumentOut.model_validate(d, from_attributes=True).model_copy(update={"chunks": counts.get(d.id, 0)})
+        for d in db.execute(q).scalars()
+    ]
 
 
 @router.get("/search", dependencies=[Depends(require(Perm.VIEW_DOCUMENTS))])
-def search(q: str = Query(min_length=2, max_length=300), k: int = Query(5, ge=1, le=10),
-           db: Session = Depends(tenant_db)) -> dict[str, Any]:
+def search(
+    q: str = Query(min_length=2, max_length=300),
+    k: int = Query(5, ge=1, le=10),
+    db: Session = Depends(tenant_db),
+) -> dict[str, Any]:
     from copilot.rag import retrieve
 
     hits, mode = retrieve(db, q, k)
@@ -107,5 +133,8 @@ def download(doc_id: uuid.UUID, db: Session = Depends(tenant_db)) -> Response:
     if doc is None or doc.content is None:
         raise HTTPException(404, "Document not found")
     safe = "".join(ch for ch in doc.filename if ch.isalnum() or ch in "._-") or "document.pdf"
-    return Response(doc.content, media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="{safe}"'})
+    return Response(
+        doc.content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{safe}"'},
+    )

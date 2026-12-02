@@ -47,3 +47,6 @@ print(f"export DATABASE_URL_TEST_REMOTE={shlex.quote(up.urlunparse(p._replace(pa
 PY
 )"
 fi
+
+# Embedding model cache inside the project (never a system folder)
+export FASTEMBED_CACHE="$_REPO_ROOT/.fastembed_cache"

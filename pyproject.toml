@@ -17,6 +17,8 @@ ignore = ["E501", "S101", "RUF001", "RUF002", "RUF003", "S311", "B008"]
 "tests/**" = ["S", "BLE"]
 "scripts/**" = ["S603", "S607", "BLE001", "E501", "S608"]
 "apps/api/alembic/**" = ["E501", "S608"]
+# copilot tools interpolate only Literal-validated identifiers; all values are bound parameters
+"copilot/tools.py" = ["S608"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "apps/api"]

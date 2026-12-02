@@ -13,6 +13,7 @@ from __future__ import annotations
 import io
 import os
 import re
+import tempfile
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -56,7 +57,9 @@ def chunk_pages(pages: list[str]) -> list[tuple[int, str]]:
 
 def _cache_dir() -> str:
     bundled = Path(__file__).resolve().parents[1] / "models" / "fastembed"
-    return os.environ.get("FASTEMBED_CACHE") or (str(bundled) if bundled.exists() else "/tmp/fastembed")  # noqa: S108
+    if os.environ.get("FASTEMBED_CACHE"):
+        return os.environ["FASTEMBED_CACHE"]
+    return str(bundled) if bundled.exists() else os.path.join(tempfile.gettempdir(), "fastembed")
 
 
 @lru_cache(maxsize=1)
@@ -112,22 +115,28 @@ def retrieve(db: Session, query: str, k: int = 5) -> tuple[list[Hit], str]:
     mode = "hybrid" if qv else "keyword"
     if qv:
         vec = "[" + ",".join(f"{x:.6f}" for x in qv[0]) + "]"
-        rows = db.execute(text("""
+        rows = db.execute(
+            text("""
             SELECT c.id, c.document_id, d.filename, d.doc_type, c.page, c.content,
                    1 - (c.embedding <=> CAST(:v AS vector)) AS sim
             FROM document_chunks c JOIN documents d ON d.id = c.document_id
-            WHERE c.embedding IS NOT NULL ORDER BY c.embedding <=> CAST(:v AS vector) LIMIT 20"""), {"v": vec}).all()
+            WHERE c.embedding IS NOT NULL ORDER BY c.embedding <=> CAST(:v AS vector) LIMIT 20"""),
+            {"v": vec},
+        ).all()
         rank_lists.append(("vector", [r[0] for r in rows]))
         for r in rows:
             cand[r[0]] = {"row": r}
     words = [w.lower() for w in re.findall(r"[A-Za-z0-9\-]{3,}", query)][:12]
     terms = " | ".join(f"'{w}'" for w in words) or "''"  # quoted lexemes: hyphenated codes are safe
-    rows = db.execute(text("""
+    rows = db.execute(
+        text("""
         SELECT c.id, c.document_id, d.filename, d.doc_type, c.page, c.content,
                ts_rank(to_tsvector('english', c.content), to_tsquery('english', :q)) + similarity(c.content, :raw) AS s
         FROM document_chunks c JOIN documents d ON d.id = c.document_id
         WHERE to_tsvector('english', c.content) @@ to_tsquery('english', :q) OR c.content % :raw
-        ORDER BY s DESC LIMIT 20"""), {"q": terms, "raw": query}).all()
+        ORDER BY s DESC LIMIT 20"""),
+        {"q": terms, "raw": query},
+    ).all()
     rank_lists.append(("keyword", [r[0] for r in rows]))
     for r in rows:
         cand.setdefault(r[0], {"row": r})

@@ -41,9 +41,15 @@ _CACHE: OrderedDict[str, dict[str, Any]] = OrderedDict()
 _CACHE_MAX = 256
 
 
-def chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None, *,
-         temperature: float = 0.0, max_tokens: int = 900, response_format: dict[str, Any] | None = None,
-         use_cache: bool = True) -> dict[str, Any]:
+def chat(
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+    *,
+    temperature: float = 0.0,
+    max_tokens: int = 900,
+    response_format: dict[str, Any] | None = None,
+    use_cache: bool = True,
+) -> dict[str, Any]:
     """Return the first choice's message dict. Deterministic (temperature 0) requests are cached in memory."""
     c = _cfg()
     if not llm_enabled():
@@ -62,8 +68,12 @@ def chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = No
     for model in (c["model"], c["fallback"]):
         for attempt in range(3):
             try:
-                r = httpx.post(f"{c['base']}/chat/completions", json={**body, "model": model}, timeout=c["timeout"],
-                               headers={"Authorization": f"Bearer {c['key']}", "User-Agent": "aiops-copilot"})
+                r = httpx.post(
+                    f"{c['base']}/chat/completions",
+                    json={**body, "model": model},
+                    timeout=c["timeout"],
+                    headers={"Authorization": f"Bearer {c['key']}", "User-Agent": "aiops-copilot"},
+                )
             except httpx.HTTPError as exc:
                 last_err = type(exc).__name__
                 time.sleep(0.8 * 2**attempt)

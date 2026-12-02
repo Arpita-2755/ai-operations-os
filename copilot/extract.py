@@ -55,8 +55,11 @@ class AgreementFields(BaseModel):
     payment_terms_days: int = Field(ge=0, le=365)
 
 
-SCHEMAS: dict[str, type[BaseModel]] = {"invoice": InvoiceFields, "purchase_order": POFields,
-                                       "agreement": AgreementFields}
+SCHEMAS: dict[str, type[BaseModel]] = {
+    "invoice": InvoiceFields,
+    "purchase_order": POFields,
+    "agreement": AgreementFields,
+}
 
 
 def classify(text: str) -> Literal["invoice", "purchase_order", "agreement", "policy", "other"]:
@@ -93,7 +96,9 @@ def rules_extract(doc_type: str, text: str) -> dict[str, Any]:
             "total": _num(_find(r"Total payable:\s*INR\s*([\d,]+\.\d{2})", t) or "nan"),
         }
     if doc_type == "purchase_order":
-        line = re.search(r"Amount \(INR\)\s*([A-Z0-9]+)\s.*?\s([\d,]+(?:\.\d+)?)\s([\d,]+\.\d{2})\s([\d,]+\.\d{2})", t)
+        line = re.search(
+            r"Amount \(INR\)\s*([A-Z0-9]+)\s.*?\s([\d,]+(?:\.\d+)?)\s([\d,]+\.\d{2})\s([\d,]+\.\d{2})", t
+        )
         return {
             "po_number": _find(r"PO number:\s*([A-Z0-9\-]+)", t),
             "po_date": _find(r"PO date:\s*(\d{4}-\d{2}-\d{2})", t),
@@ -126,12 +131,15 @@ SYSTEM = (
 def llm_extract(doc_type: str, text: str) -> dict[str, Any]:
     keys = list(SCHEMAS[doc_type].model_fields)
     msg = chat(
-        [{"role": "system", "content": SYSTEM.format(keys=", ".join(keys))},
-         {"role": "user", "content": f"Document type: {doc_type}\n<document>\n{text[:6000]}\n</document>"}],
-        response_format={"type": "json_object"}, max_tokens=500,
+        [
+            {"role": "system", "content": SYSTEM.format(keys=", ".join(keys))},
+            {"role": "user", "content": f"Document type: {doc_type}\n<document>\n{text[:6000]}\n</document>"},
+        ],
+        response_format={"type": "json_object"},
+        max_tokens=500,
     )
     raw = (msg.get("content") or "").strip()
-    raw = raw[raw.find("{"): raw.rfind("}") + 1]
+    raw = raw[raw.find("{") : raw.rfind("}") + 1]
     return json.loads(raw)
 
 
@@ -148,7 +156,12 @@ def extract(text: str, prefer_llm: bool = True) -> dict[str, Any]:
         try:
             data = fn()
             fields = SCHEMAS[doc_type].model_validate(data)
-            return {"doc_type": doc_type, "status": "ok", "fields": fields.model_dump(mode="json"), "method": method}
+            return {
+                "doc_type": doc_type,
+                "status": "ok",
+                "fields": fields.model_dump(mode="json"),
+                "method": method,
+            }
         except (LLMUnavailable, ValidationError, ValueError, json.JSONDecodeError, TypeError) as exc:
             errors.append(f"{method}: {type(exc).__name__}")
     return {"doc_type": doc_type, "status": "failed", "fields": None, "method": None, "errors": errors}
