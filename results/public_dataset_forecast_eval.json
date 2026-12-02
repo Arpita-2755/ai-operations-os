@@ -1,0 +1,110 @@
+{
+  "dataset": "UCI Online Retail II (real UK online retailer transactions 2009-2011)",
+  "license": "CC BY 4.0",
+  "doi": "10.24432/C5CG6D",
+  "file_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "preprocessing": "removed cancellations, non-positive qty/price and non-product codes; top 200 products by units; weekly (Mon-Sun) units",
+  "raw_rows": 1067371,
+  "clean_rows_top_products": 240962,
+  "date_range": [
+    "2009-12-01",
+    "2011-12-09"
+  ],
+  "generated_at": "2026-12-02T22:53:43+00:00",
+  "script": "python -m ml.public_dataset",
+  "protocol": "rolling origin, 4 origins x horizons [1, 2, 3, 4] weeks; last 16 weeks",
+  "origins": [
+    "2011-08-14",
+    "2011-09-11",
+    "2011-10-09",
+    "2011-11-06"
+  ],
+  "n_predictions": 3200,
+  "n_skus": 200,
+  "metrics": {
+    "naive": {
+      "MAE": 191.2221875,
+      "RMSE": 376.50606693319037,
+      "WAPE": 0.7574890290474923,
+      "bias": 0.012588278256779089
+    },
+    "seasonal_naive": {
+      "MAE": 254.213125,
+      "RMSE": 580.5622694853671,
+      "WAPE": 1.0070152200689515,
+      "bias": 0.23029035113237561
+    },
+    "moving_avg_4": {
+      "MAE": 151.61484375,
+      "RMSE": 299.4301747173287,
+      "WAPE": 0.6005923385923757,
+      "bias": -0.09980874333851192
+    },
+    "ets_damped_holt": {
+      "MAE": 160.60538862616903,
+      "RMSE": 302.8135212481201,
+      "WAPE": 0.6362066111717918,
+      "bias": -0.01043816254560099
+    },
+    "lightgbm_global": {
+      "MAE": 151.20072293580287,
+      "RMSE": 311.7535798500646,
+      "WAPE": 0.598951880559991,
+      "bias": -0.1068855322683224
+    }
+  },
+  "wape_by_horizon": {
+    "naive": {
+      "1": 0.759954242053064,
+      "2": 0.6939323379075444,
+      "3": 0.8311845133342358,
+      "4": 0.7552568479413836
+    },
+    "seasonal_naive": {
+      "1": 0.9584509208247223,
+      "2": 0.7745955594702099,
+      "3": 1.1297306078245566,
+      "4": 1.1672208009840712
+    },
+    "moving_avg_4": {
+      "1": 0.5940601004732278,
+      "2": 0.5638109471849627,
+      "3": 0.6366319209421958,
+      "4": 0.6113141451326802
+    },
+    "ets_damped_holt": {
+      "1": 0.6505623246111505,
+      "2": 0.5879782177620473,
+      "3": 0.6751258993375506,
+      "4": 0.6381950302881878
+    },
+    "lightgbm_global": {
+      "1": 0.6053137213374445,
+      "2": 0.541877463801157,
+      "3": 0.6396263965734509,
+      "4": 0.6145132783737761
+    }
+  },
+  "best_baseline": "moving_avg_4",
+  "lightgbm_vs_best_baseline_wape_improvement_pct": 0.27,
+  "interval": {
+    "method": "LightGBM quantile (0.1/0.9) + conformal calibration (CQR, 4 weeks)",
+    "nominal": 0.8,
+    "empirical_coverage": 0.7916,
+    "mean_width_units": 347.138
+  },
+  "diebold_mariano": {
+    "n_weeks": 16,
+    "mean_loss_diff": -82.82416283942453,
+    "dm_stat": -0.16157843146045717,
+    "p_value": 0.8737941128320681,
+    "interpretation": "negative mean = first model has lower absolute error"
+  },
+  "bootstrap_wape_difference": {
+    "wape_diff_point": -0.0016404580323846304,
+    "ci95_low": -0.027238319109818665,
+    "ci95_high": 0.024240071528590378,
+    "n_boot": 2000,
+    "resampling_unit": "SKU"
+  }
+}
