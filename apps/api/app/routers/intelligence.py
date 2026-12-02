@@ -54,7 +54,7 @@ def _preds(
 ) -> list[PredictionOut]:
     rows = (
         db.execute(
-            text(f"SELECT {_COLS} FROM predictions WHERE {where} ORDER BY {order} LIMIT :lim"),  # noqa: S608
+            text(f"SELECT {_COLS} FROM predictions WHERE {where} ORDER BY {order} LIMIT :lim"),  # noqa: S608  # nosec B608 - where/order are server-side constants
             {**params, "lim": limit},
         )
         .mappings()

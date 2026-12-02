@@ -17,7 +17,7 @@ BATCH = 5000
 
 
 def _ids(db: Session, table: str, key: str) -> dict[str, uuid.UUID]:
-    return {r[0]: r[1] for r in db.execute(text(f"SELECT {key}, id FROM {table}")).all()}  # noqa: S608 - fixed names
+    return {r[0]: r[1] for r in db.execute(text(f"SELECT {key}, id FROM {table}")).all()}  # noqa: S608  # nosec B608 - fixed table names
 
 
 def known_codes(db: Session) -> dict[str, set[str]]:

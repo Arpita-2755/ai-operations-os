@@ -198,7 +198,7 @@ def top(
         WHERE s.order_date > b.mx - 2 * :w
         GROUP BY 1 HAVING sum(s.revenue) FILTER (WHERE s.order_date > b.mx - :w) IS NOT NULL
            OR :ord = 'decline')
-        SELECT * FROM agg ORDER BY {order_sql} NULLS LAST LIMIT :lim"""),  # noqa: S608 - fragments from fixed whitelist
+        SELECT * FROM agg ORDER BY {order_sql} NULLS LAST LIMIT :lim"""),  # noqa: S608  # nosec B608 - fragments from fixed whitelist
         {"w": window_days, "lim": limit, "ord": order},
     ).all()
     out = []

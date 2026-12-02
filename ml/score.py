@@ -577,7 +577,7 @@ def main() -> None:
     ap.add_argument("--tenant", default="all", help="tenant slug or 'all'")
     args = ap.parse_args()
     with system_session() as db:
-        q = "SELECT id, slug FROM tenants" + ("" if args.tenant == "all" else " WHERE slug = :s")  # noqa: S608
+        q = "SELECT id, slug FROM tenants" + ("" if args.tenant == "all" else " WHERE slug = :s")  # noqa: S608  # nosec B608 - constant fragment, slug bound
         tenants = db.execute(text(q), {"s": args.tenant}).all()
     log = []
     for tid, slug in tenants:
