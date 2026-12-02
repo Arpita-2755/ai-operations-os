@@ -1,0 +1,32 @@
+{
+  "model": "churn",
+  "reference": "features at 2026-02-28 (training cutoff)",
+  "current": "2026-11-30",
+  "psi": {
+    "recency_days": 0.1818,
+    "tenure_days": 2.9818,
+    "orders_total": 0.4847,
+    "revenue_total": 0.2122,
+    "orders_90d": 0.1226,
+    "revenue_90d": 0.07,
+    "orders_180d": 0.0536,
+    "revenue_180d": 0.0528,
+    "orders_365d": 0.0183,
+    "revenue_365d": 0.0376,
+    "revenue_trend": 0.3035,
+    "orders_trend": 0.1268,
+    "mean_gap_days": 0.0197,
+    "std_gap_days": 0.0463,
+    "recency_vs_gap": 0.0978,
+    "sku_breadth_180d": 0.0983,
+    "avg_order_value": 0.011
+  },
+  "rule": "PSI > 0.2 = significant shift -> retrain/review",
+  "flagged": {
+    "tenure_days": 2.9818,
+    "orders_total": 0.4847,
+    "revenue_total": 0.2122,
+    "revenue_trend": 0.3035
+  },
+  "staleness_days_at_generation": 2
+}

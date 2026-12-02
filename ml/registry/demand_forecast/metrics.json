@@ -1,0 +1,102 @@
+{
+  "dataset": "SYNTHETIC demo tenant (data/generator/synthetic.py)",
+  "dataset_sales_sha256": "cbb09e502abaee4482760df1edc79acf58dff02f2e7a34308cc879a273274827",
+  "seed": 42,
+  "protocol": "rolling origin, 4 origins x horizons [1, 2, 3, 4] weeks; last 16 weeks",
+  "generated_at": "2026-12-02T21:07:04+00:00",
+  "script": "python -m ml.evaluate",
+  "origins": [
+    "2026-08-09",
+    "2026-09-06",
+    "2026-10-04",
+    "2026-11-01"
+  ],
+  "n_predictions": 3200,
+  "n_skus": 200,
+  "metrics": {
+    "naive": {
+      "MAE": 45.41698907761618,
+      "RMSE": 80.90319056389183,
+      "WAPE": 0.6862110462508474,
+      "bias": -0.0490330000332937
+    },
+    "seasonal_naive": {
+      "MAE": 44.428760317337286,
+      "RMSE": 79.0822855390179,
+      "WAPE": 0.6712797726173784,
+      "bias": -0.059262389149752875
+    },
+    "moving_avg_4": {
+      "MAE": 37.3088270377155,
+      "RMSE": 67.21106771119535,
+      "WAPE": 0.5637037979816346,
+      "bias": -0.07488851415255748
+    },
+    "ets_damped_holt": {
+      "MAE": 35.26645735474735,
+      "RMSE": 62.211675524134066,
+      "WAPE": 0.5328453754960428,
+      "bias": -0.049982003729466484
+    },
+    "lightgbm_global": {
+      "MAE": 35.177246457234794,
+      "RMSE": 62.776866492821874,
+      "WAPE": 0.5314974767347567,
+      "bias": -0.07624488971010095
+    }
+  },
+  "wape_by_horizon": {
+    "naive": {
+      "1": 0.7084062046445302,
+      "2": 0.7068629730900758,
+      "3": 0.650498233304576,
+      "4": 0.6817430174077064
+    },
+    "seasonal_naive": {
+      "1": 0.6724487951691346,
+      "2": 0.6818218952983481,
+      "3": 0.6401349304191527,
+      "4": 0.6932901830565105
+    },
+    "moving_avg_4": {
+      "1": 0.5762667279031625,
+      "2": 0.570466962630149,
+      "3": 0.554289330255859,
+      "4": 0.5544344427320533
+    },
+    "ets_damped_holt": {
+      "1": 0.5562606157395881,
+      "2": 0.5549039310638897,
+      "3": 0.5058821776172767,
+      "4": 0.5161720336092925
+    },
+    "lightgbm_global": {
+      "1": 0.5478838308197462,
+      "2": 0.5422473114459653,
+      "3": 0.5173523006585732,
+      "4": 0.5194697874675376
+    }
+  },
+  "best_baseline": "ets_damped_holt",
+  "lightgbm_vs_best_baseline_wape_improvement_pct": 0.25,
+  "interval": {
+    "method": "LightGBM quantile (0.1/0.9) + conformal calibration (CQR, 4 weeks)",
+    "nominal": 0.8,
+    "empirical_coverage": 0.7925,
+    "mean_width_units": 93.18
+  },
+  "diebold_mariano": {
+    "n_weeks": 16,
+    "mean_loss_diff": -17.84217950251145,
+    "dm_stat": -0.2699793353636804,
+    "p_value": 0.7908551169276996,
+    "interpretation": "negative mean = first model has lower absolute error"
+  },
+  "bootstrap_wape_difference": {
+    "wape_diff_point": -0.0013478987612862321,
+    "ci95_low": -0.011525446368078002,
+    "ci95_high": 0.008180193362541704,
+    "n_boot": 2000,
+    "resampling_unit": "SKU"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "dataset": "SYNTHETIC demo tenant (data/generator/synthetic.py)",
+  "dataset_sales_sha256": "cbb09e502abaee4482760df1edc79acf58dff02f2e7a34308cc879a273274827",
+  "seed": 42,
+  "protocol": "unit = purchase order; label = received > expected + 2 days; features use only POs received before the PO's order date; train orders 2025-01..2026-02, validation 2026-03..05, test 2026-06..09 (received only; open POs excluded -> censoring limitation)",
+  "generated_at": "2026-12-02T21:04:12+00:00",
+  "script": "python -m ml.evaluate",
+  "n_train": 3150,
+  "n_val": 823,
+  "n_test": 895,
+  "models": {
+    "logistic_regression": {
+      "validation": {
+        "n": 823,
+        "base_rate": 0.2345078979343864,
+        "threshold": 0.34,
+        "precision": 0.47555555555555556,
+        "recall": 0.5544041450777202,
+        "f1": 0.5119617224880383,
+        "roc_auc": 0.7464676371412122,
+        "pr_auc": 0.4393919929374933,
+        "brier": 0.15188399091136764,
+        "positives_predicted": 225
+      },
+      "test": {
+        "n": 895,
+        "base_rate": 0.28156424581005585,
+        "threshold": 0.34,
+        "precision": 0.4666666666666667,
+        "recall": 0.7777777777777778,
+        "f1": 0.5833333333333334,
+        "roc_auc": 0.7611919573428128,
+        "pr_auc": 0.48715123686495904,
+        "brier": 0.16699054587800607,
+        "positives_predicted": 420
+      },
+      "test_uncalibrated_brier": {
+        "brier": 0.22525822505182216
+      }
+    },
+    "lightgbm": {
+      "validation": {
+        "n": 823,
+        "base_rate": 0.2345078979343864,
+        "threshold": 0.25,
+        "precision": 0.38372093023255816,
+        "recall": 0.6839378238341969,
+        "f1": 0.49162011173184356,
+        "roc_auc": 0.7363434492968172,
+        "pr_auc": 0.4251785449721517,
+        "brier": 0.15571028635121612,
+        "positives_predicted": 344
+      },
+      "test": {
+        "n": 895,
+        "base_rate": 0.28156424581005585,
+        "threshold": 0.25,
+        "precision": 0.4305239179954442,
+        "recall": 0.75,
+        "f1": 0.5470332850940666,
+        "roc_auc": 0.7483614752277271,
+        "pr_auc": 0.4763927457442575,
+        "brier": 0.1747876771471855,
+        "positives_predicted": 439
+      },
+      "test_uncalibrated_brier": {
+        "brier": 0.17429313387863393
+      }
+    }
+  },
+  "selected_model": "logistic_regression",
+  "baseline_historical_late_rate": {
+    "n": 895,
+    "base_rate": 0.28156424581005585,
+    "threshold": 0.26200466200466194,
+    "precision": 0.4808259587020649,
+    "recall": 0.6468253968253969,
+    "f1": 0.5516074450084603,
+    "roc_auc": 0.7538479103409119,
+    "pr_auc": 0.5055542642000406,
+    "brier": 0.16991153105243345,
+    "positives_predicted": 339
+  },
+  "calibration_test": [
+    {
+      "bin": "0.0-0.1",
+      "n": 204,
+      "mean_pred": 0.08826729921868844,
+      "observed": 0.07352941176470588
+    },
+    {
+      "bin": "0.1-0.2",
+      "n": 160,
+      "mean_pred": 0.15848807287357633,
+      "observed": 0.08125
+    },
+    {
+      "bin": "0.2-0.3",
+      "n": 111,
+      "mean_pred": 0.2344794399115342,
+      "observed": 0.25225225225225223
+    },
+    {
+      "bin": "0.3-0.4",
+      "n": 202,
+      "mean_pred": 0.34042553191489355,
+      "observed": 0.37623762376237624
+    },
+    {
+      "bin": "0.4-0.5",
+      "n": 22,
+      "mean_pred": 0.43661971830985924,
+      "observed": 0.5
+    },
+    {
+      "bin": "0.5-0.6",
+      "n": 196,
+      "mean_pred": 0.5607476635514017,
+      "observed": 0.5561224489795918
+    }
+  ],
+  "global_importance": [
+    {
+      "feature": "tier_A",
+      "mean_abs_contribution": 0.5858
+    },
+    {
+      "feature": "hist_mean_delay",
+      "mean_abs_contribution": 0.5345
+    },
+    {
+      "feature": "hist_lead_ratio",
+      "mean_abs_contribution": 0.4473
+    },
+    {
+      "feature": "tier_C",
+      "mean_abs_contribution": 0.278
+    },
+    {
+      "feature": "hist_n",
+      "mean_abs_contribution": 0.2704
+    },
+    {
+      "feature": "monsoon",
+      "mean_abs_contribution": 0.1575
+    },
+    {
+      "feature": "nominal_lead_days",
+      "mean_abs_contribution": 0.1243
+    },
+    {
+      "feature": "tier_B",
+      "mean_abs_contribution": 0.0949
+    },
+    {
+      "feature": "hist_std_delay",
+      "mean_abs_contribution": 0.0907
+    },
+    {
+      "feature": "open_pos_supplier",
+      "mean_abs_contribution": 0.0226
+    },
+    {
+      "feature": "recent_late_rate",
+      "mean_abs_contribution": 0.007
+    },
+    {
+      "feature": "hist_late_rate",
+      "mean_abs_contribution": 0.0068
+    }
+  ],
+  "deteriorating_suppliers_ground_truth": [
+    "SUP001",
+    "SUP008",
+    "SUP009",
+    "SUP019",
+    "SUP025"
+  ]
+}
