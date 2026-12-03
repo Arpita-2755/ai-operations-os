@@ -44,10 +44,10 @@ const SUGGESTIONS = [
 ];
 
 /** Render answer text with [T1] citation markers as badges (no HTML injection: plain text only). */
-function AnswerText({ text }: { text: string }) {
+function Inline({ text }: { text: string }) {
   const parts = text.split(/(\[T\d+(?:\.[^\]]*)?\])/g);
   return (
-    <p className="whitespace-pre-wrap text-sm leading-6 text-slate-800">
+    <>
       {parts.map((p, i) =>
         /^\[T\d/.test(p) ? (
           <span key={i} className="mx-0.5 rounded bg-indigo-100 px-1 font-mono text-[11px] text-indigo-800">
@@ -57,7 +57,70 @@ function AnswerText({ text }: { text: string }) {
           <span key={i}>{p.replace(/\*\*/g, "")}</span>
         ),
       )}
-    </p>
+    </>
+  );
+}
+
+const isRow = (l: string) => /^\s*\|.*\|\s*$/.test(l);
+const cells = (l: string) =>
+  l
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split("|")
+    .map((c) => c.trim());
+
+/** Render answer text: plain text + markdown pipe tables, with [T1] citations as badges (no raw HTML). */
+function AnswerText({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const blocks: { kind: "text" | "table"; lines: string[] }[] = [];
+  for (const l of lines) {
+    const kind = isRow(l) ? "table" : "text";
+    const last = blocks[blocks.length - 1];
+    if (last && last.kind === kind) last.lines.push(l);
+    else blocks.push({ kind, lines: [l] });
+  }
+  return (
+    <div className="space-y-2 text-sm leading-6 text-slate-800">
+      {blocks.map((b, i) => {
+        if (b.kind === "text") {
+          return (
+            <p key={i} className="whitespace-pre-wrap">
+              <Inline text={b.lines.join("\n").replace(/^\n+|\n+$/g, "")} />
+            </p>
+          );
+        }
+        const rows = b.lines.filter((l) => !/^\s*\|?\s*:?-{2,}/.test(l)).map(cells);
+        const [head, ...body] = rows;
+        return (
+          <div key={i} className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full text-xs">
+              {head ? (
+                <thead className="bg-slate-50">
+                  <tr>
+                    {head.map((c, j) => (
+                      <th key={j} className="px-2 py-1.5 text-left font-semibold text-slate-700">
+                        <Inline text={c} />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+              ) : null}
+              <tbody>
+                {body.map((r, k) => (
+                  <tr key={k} className="border-t border-slate-100">
+                    {r.map((c, j) => (
+                      <td key={j} className="px-2 py-1.5">
+                        <Inline text={c} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
