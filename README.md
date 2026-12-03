@@ -32,13 +32,12 @@ Demo logins (synthetic tenants, password `Demo@2026!` for all):
 | Ajatshatru Singh | 12317088 | Full-Stack — frontend, API, auth/RBAC/tenancy, DB, DevOps |
 | Dhiraj Gupta | 12320690 | Data Science — data pipeline, KPIs, baselines, statistics, simulation |
 
-Development was carried out with an AI coding agent (Claude Code) under the team's direction; see the report's
-AI-assistance disclosure (Appendix K).
+Development was carried out with an AI coding agent (Claude Code) under the team's direction; see the project report's AI-assistance disclosure.
 
 ## Screenshots (live app, synthetic demo tenant)
 | Dashboard | Copilot with tool trace | Action Center |
 |---|---|---|
-| ![](docs/report/screenshots/01_dashboard.png) | ![](docs/report/screenshots/02_copilot_answer_trace.png) | ![](docs/report/screenshots/03_action_center.png) |
+| ![](apps/web/public/landing/dashboard.webp) | ![](apps/web/public/landing/copilot.webp) | ![](apps/web/public/landing/actions.webp) |
 
 ## Headline measured results (all from `results/`, synthetic benchmark unless stated)
 | Area | Result | File |
@@ -52,12 +51,12 @@ AI-assistance disclosure (Appendix K).
 | RAG | hit@1 0.859, hit@5 0.958, MRR 0.891 | `rag_retrieval_eval.json` |
 | Live API load smoke | 17.8 req/s, 0 errors, p50 424 ms, p95 547 ms | `load_smoke.json` |
 
-Limitations and honest findings: `docs/report` Appendix L and `docs/memory/DECISIONS.md`.
+Limitations and honest findings are documented in the team's project report.
 
-## Architecture (details: `docs/architecture/`)
+## Architecture 
 Next.js (Vercel) → FastAPI (Vercel Python runtime) → Neon Postgres 18 + pgvector with Row-Level Security · Groq LLM
 (OpenAI-compatible) with deterministic fallback · ML batch jobs (LightGBM, scikit-learn, statsmodels) write an explainable
-predictions store · GitHub Actions CI/CD. Free-tier choices and their reasons: `docs/memory/DECISIONS.md`.
+predictions store · GitHub Actions CI/CD. 
 
 ## Quickstart
 ```bash
@@ -68,4 +67,4 @@ make test      # pytest + vitest
 make dev       # API :7860 + web :3000
 make seed      # synthetic demo data
 ```
-Full command list: `docs/memory/RUNBOOK.md`. Project memory / handoff: `docs/memory/HANDOFF.md`.
+Commands: see the `Makefile`.
