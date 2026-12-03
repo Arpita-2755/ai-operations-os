@@ -25,6 +25,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "apps/api")]
 from app.db import system_session, tenant_session  # noqa: E402
 from app.rbac import PERMISSIONS, Role  # noqa: E402
 from sqlalchemy import text  # noqa: E402
+from sqlalchemy.exc import OperationalError  # noqa: E402
 
 from copilot.eval.golden import Item, build  # noqa: E402
 from copilot.eval.heldout import build_heldout  # noqa: E402
@@ -179,9 +180,16 @@ def run_copilot(mode: str, pause: float, which: str = "golden") -> dict[str, Any
     with tenant_session(ids["demo"]) as db, tenant_session(ids["second"]) as other:
         items = build_heldout(db, other) if which == "heldout" else build(db, other)
     for it in items:  # a fresh short RLS session per question (long sessions get dropped by the network)
-        with tenant_session(ids["demo"]) as db:
-            ctx = ToolContext(db=db, role="owner", permissions=perms)
-            ans = ask(ctx, it.question, mode="fallback" if mode == "fallback" else "auto")
+        for attempt in range(4):  # resume after transient network/database drops (backoff)
+            try:
+                with tenant_session(ids["demo"]) as db:
+                    ctx = ToolContext(db=db, role="owner", permissions=perms)
+                    ans = ask(ctx, it.question, mode="fallback" if mode == "fallback" else "auto")
+                break
+            except OperationalError:
+                if attempt == 3:
+                    raise
+                time.sleep(20 * (attempt + 1))
         row = score_item(it, ans)
         row["question"] = it.question
         row["answer"] = ans.answer[:1200]
