@@ -3,7 +3,7 @@
   "dataset_sales_sha256": "cbb09e502abaee4482760df1edc79acf58dff02f2e7a34308cc879a273274827",
   "seed": 42,
   "protocol": "rolling origin, 4 origins x horizons [1, 2, 3, 4] weeks; last 16 weeks",
-  "generated_at": "2026-12-02T21:07:04+00:00",
+  "generated_at": "2026-12-03T07:58:37+00:00",
   "script": "python -m ml.evaluate",
   "metrics": {
     "naive": {

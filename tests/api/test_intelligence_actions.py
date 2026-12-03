@@ -173,7 +173,7 @@ def test_user_admin_permissions(client, two_tenants) -> None:
             "email": "new.user@alpha.example.com",
             "full_name": "New User",
             "role": "sales_manager",
-            "password": "Str0ng-passw0rd",
+            "password": "Str0ng-passw0rd-2026",
         },
     )
     assert r.status_code == 201
@@ -184,7 +184,7 @@ def test_user_admin_permissions(client, two_tenants) -> None:
             "email": "new.user@alpha.example.com",
             "full_name": "Again",
             "role": "sales_manager",
-            "password": "Str0ng-passw0rd",
+            "password": "Str0ng-passw0rd-2026",
         },
     )
     assert dup.status_code == 409
@@ -205,3 +205,33 @@ def test_drilldown_decline_and_revenue_orders(client, seeded) -> None:
             r = client.get(f"/analytics/top?dimension={dim}&order={order}", headers=h)
             assert r.status_code == 200, (dim, order, r.text)
     assert client.get("/analytics/top?dimension=evil;drop", headers=h).status_code == 422
+
+
+def test_admin_cannot_escalate_to_owner(client, two_tenants) -> None:
+    admin = auth_headers(client, "analyst_admin@alpha.example.com")
+    r = client.post(
+        "/users",
+        headers=admin,
+        json={
+            "email": "evil.owner@alpha.example.com",
+            "full_name": "Evil",
+            "role": "owner",
+            "password": "Str0ng-passw0rd-2026",
+        },
+    )
+    assert r.status_code == 403
+    me = client.get("/auth/me", headers=admin).json()
+    assert client.patch(f"/users/{me['user_id']}", headers=admin, json={"role": "owner"}).status_code == 400
+    owner_id = two_tenants["alpha"]["users"]["owner@alpha.example.com"]
+    assert client.patch(f"/users/{owner_id}", headers=admin, json={"is_active": False}).status_code == 403
+    short = client.post(
+        "/users",
+        headers=admin,
+        json={
+            "email": "short.pw@alpha.example.com",
+            "full_name": "Short",
+            "role": "sales_manager",
+            "password": "short-pass1",
+        },
+    )
+    assert short.status_code == 422

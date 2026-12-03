@@ -3,7 +3,7 @@
   "dataset_sales_sha256": "cbb09e502abaee4482760df1edc79acf58dff02f2e7a34308cc879a273274827",
   "seed": 42,
   "protocol": "rolling origin, 4 origins x horizons [1, 2, 3, 4] weeks; last 16 weeks",
-  "generated_at": "2026-12-02T21:07:04+00:00",
+  "generated_at": "2026-12-03T07:58:37+00:00",
   "script": "python -m ml.evaluate",
   "origins": [
     "2026-08-09",
@@ -83,6 +83,7 @@
     "method": "LightGBM quantile (0.1/0.9) + conformal calibration (CQR, 4 weeks)",
     "nominal": 0.8,
     "empirical_coverage": 0.7925,
+    "raw_quantile_coverage_before_conformal": 0.6706,
     "mean_width_units": 93.18
   },
   "diebold_mariano": {

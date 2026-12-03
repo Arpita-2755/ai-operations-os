@@ -35,12 +35,18 @@ class UserIn(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=200)
     role: Role
-    password: str = Field(min_length=10, max_length=128)
+    password: str = Field(min_length=15, max_length=128)  # NIST SP 800-63B-4: >= 15 for single-factor
 
 
 class UserPatch(BaseModel):
     role: Role | None = None
     is_active: bool | None = None
+
+
+def _guard_role_change(principal: Principal, current: str | None, new: str | None) -> None:
+    """Separation of duties: only an owner may grant the owner role or modify an owner account."""
+    if principal.role != Role.OWNER.value and (new == Role.OWNER.value or current == Role.OWNER.value):
+        raise HTTPException(403, "Only an owner can grant or modify the owner role")
 
 
 @router.get("/users", response_model=list[UserOut])
@@ -67,6 +73,7 @@ def create_user(
         role=body.role.value,
         password_hash=hash_password(body.password),
     )
+    _guard_role_change(principal, None, body.role.value)
     db.add(u)
     try:
         db.flush()
@@ -95,6 +102,9 @@ def update_user(
     u = db.get(User, user_id)
     if u is None:
         raise HTTPException(404, "User not found")
+    if u.id == principal.user_id and (body.is_active is False or body.role is not None):
+        raise HTTPException(400, "You cannot change your own role or deactivate yourself")
+    _guard_role_change(principal, u.role, body.role.value if body.role else None)
     if u.id == principal.user_id and body.is_active is False:
         raise HTTPException(400, "You cannot deactivate yourself")
     changes: dict[str, Any] = {}

@@ -119,6 +119,10 @@ def rolling_origin_eval(tf: TenantFrames, n_origins: int = 4) -> dict[str, objec
         train = train[train.target_week <= origin].dropna(subset=["y"])
         models = train_with_cqr(train, origin)
         test = predict(models, forecast_design(weekly, promo, tf.products, [origin], HORIZONS))
+        raw = predict(
+            {**models, "cqr_margins": {}}, forecast_design(weekly, promo, tf.products, [origin], HORIZONS)
+        )
+        test["raw_lower"], test["raw_upper"] = raw.lower.to_numpy(), raw.upper.to_numpy()
         hist = weekly.loc[:origin]
         test["naive"] = test.lag1
         test["seasonal_naive"] = test.same_week_last_year
@@ -143,6 +147,7 @@ def rolling_origin_eval(tf: TenantFrames, n_origins: int = 4) -> dict[str, objec
     baselines = {k: v for k, v in table.items() if k != "lightgbm_global"}
     best_base = min(baselines, key=lambda k: baselines[k]["WAPE"])
     coverage = float(np.mean((y >= allp.lower) & (y <= allp.upper)))
+    raw_coverage = float(np.mean((y >= allp.raw_lower) & (y <= allp.raw_upper)))
     width = float(np.mean(allp.upper - allp.lower))
     dm = diebold_mariano(allp, "yhat", models_cols[best_base])
     boot = bootstrap_wape_diff(allp, "yhat", models_cols[best_base])
@@ -161,6 +166,7 @@ def rolling_origin_eval(tf: TenantFrames, n_origins: int = 4) -> dict[str, objec
             "method": "LightGBM quantile (0.1/0.9) + conformal calibration (CQR, 4 weeks)",
             "nominal": 0.80,
             "empirical_coverage": round(coverage, 4),
+            "raw_quantile_coverage_before_conformal": round(raw_coverage, 4),
             "mean_width_units": round(width, 3),
         },
         "diebold_mariano": dm,

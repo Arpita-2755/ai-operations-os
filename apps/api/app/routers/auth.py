@@ -103,10 +103,14 @@ def refresh(request: Request, body: RefreshIn) -> TokenOut:
         user = db.get(User, row["user_id"])
         if user is None or not user.is_active:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User disabled")
-        # rotation: the presented token can never be used again
-        db.execute(
-            update(RefreshToken).where(RefreshToken.id == row["id"]).values(revoked_at=datetime.now(UTC))
+        # rotation: atomically revoke the presented token; if a concurrent request already used it, refuse
+        used = db.execute(
+            update(RefreshToken)
+            .where(RefreshToken.id == row["id"], RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=datetime.now(UTC))
         )
+        if used.rowcount != 1:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid refresh token")
         principal = Principal(user.id, user.tenant_id, user.role, user.email)
     return _issue(principal)
 

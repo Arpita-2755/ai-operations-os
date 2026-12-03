@@ -1,0 +1,14 @@
+
+RESULT | CHECK                            | DETAIL
+------+----------------------------------+----------------------------------------
+PASS  | web: login page                  | 200
+PASS  | api: /health                     | 200
+PASS  | api->db: /ready database         | migration 0002 pgvector 0.8.7 141 ms
+PASS  | auth: demo login                 | token-issued
+PASS  | tenancy: /auth/me demo tenant    | Shakti Industrial Supplies (DEMO - synth
+PASS  | analytics: /analytics/kpis       | products 200 as_of 2026-11-30
+PASS  | cors: web origin allowed         | ok
+PASS  | cors: foreign origin blocked     | blocked
+PASS  | predictions: /forecasts/summary  | 200
+PASS  | storage: /documents list         | 200
+PASS  | llm: /copilot/status             | llm True

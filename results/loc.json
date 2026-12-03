@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-03T07:55:42+00:00",
+  "script": "python scripts/loc_count.py",
+  "rule": "non-blank lines not starting with # or //",
+  "areas": {
+    "api": {
+      "files": 22,
+      "loc": 2259
+    },
+    "migrations": {
+      "files": 2,
+      "loc": 219
+    },
+    "web": {
+      "files": 26,
+      "loc": 3252
+    },
+    "e2e": {
+      "files": 1,
+      "loc": 89
+    },
+    "data": {
+      "files": 12,
+      "loc": 1879
+    },
+    "ml": {
+      "files": 12,
+      "loc": 2178
+    },
+    "copilot": {
+      "files": 10,
+      "loc": 2440
+    },
+    "tests": {
+      "files": 10,
+      "loc": 822
+    },
+    "scripts": {
+      "files": 14,
+      "loc": 831
+    }
+  },
+  "total_loc": 13969,
+  "kloc": 13.97
+}

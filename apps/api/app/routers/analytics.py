@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from app.deps import require, tenant_db
 from app.models import Customer, Product, Sale
-from app.rbac import Perm
+from app.rbac import Perm, has_perm
+from app.security import Principal
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -129,8 +130,10 @@ class Exceptions(BaseModel):
     model_versions: dict[str, str]
 
 
-@router.get("/exceptions", response_model=Exceptions, dependencies=[Depends(require(Perm.VIEW_DASHBOARD))])
-def exceptions(db: Session = Depends(tenant_db)) -> Exceptions:
+@router.get("/exceptions", response_model=Exceptions)
+def exceptions(
+    principal: Principal = Depends(require(Perm.VIEW_DASHBOARD)), db: Session = Depends(tenant_db)
+) -> Exceptions:
     """Exception counters for the dashboard (from the latest stored predictions and open actions)."""
     r = db.execute(
         text("""
@@ -145,11 +148,15 @@ def exceptions(db: Session = Depends(tenant_db)) -> Exceptions:
     ).one()
     versions = dict(db.execute(text("SELECT kind, max(model_version) FROM predictions GROUP BY kind")).all())
     open_actions = db.execute(text("SELECT count(*) FROM action_items WHERE status='open'")).scalar_one()
+
+    def allowed(perm: Perm, v: int) -> int:  # a role only sees counts for areas it may view (0 otherwise)
+        return v if has_perm(principal.role, perm) else 0
+
     return Exceptions(
-        stockout_high=r[0],
-        excess_stock=r[1],
-        churn_high=r[2],
-        supplier_late_or_overdue=r[3],
+        stockout_high=allowed(Perm.VIEW_INVENTORY, r[0]),
+        excess_stock=allowed(Perm.VIEW_INVENTORY, r[1]),
+        churn_high=allowed(Perm.VIEW_CUSTOMERS, r[2]),
+        supplier_late_or_overdue=allowed(Perm.VIEW_SUPPLIERS, r[3]),
         anomalies=r[4],
         open_actions=open_actions,
         data_timestamp=str(r[5].date()) if r[5] else None,

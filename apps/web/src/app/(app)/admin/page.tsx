@@ -90,7 +90,7 @@ function Users() {
           [
             ["full_name", "Full name", "text"],
             ["email", "Email", "email"],
-            ["password", "Temporary password (10+ chars)", "password"],
+            ["password", "Temporary password (15+ chars)", "password"],
           ] as const
         ).map(([k, label, type]) => (
           <label key={k} className="text-xs text-slate-600">
@@ -98,7 +98,7 @@ function Users() {
             <input
               required
               type={type}
-              minLength={k === "password" ? 10 : 2}
+              minLength={k === "password" ? 15 : 2}
               value={form[k]}
               onChange={(e) => setForm({ ...form, [k]: e.target.value })}
               className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
