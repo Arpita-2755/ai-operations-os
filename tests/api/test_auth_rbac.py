@@ -30,7 +30,7 @@ def test_protected_endpoint_requires_token(client) -> None:
 def test_ready_reports_db(client, migrated_db) -> None:
     r = client.get("/ready")
     assert r.status_code == 200
-    assert r.json()["checks"]["migration"] == "0001"
+    assert r.json()["checks"]["migration"] == "0002"
 
 
 @pytest.mark.db

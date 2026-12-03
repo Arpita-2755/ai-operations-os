@@ -181,3 +181,19 @@ def test_alg_none_token_rejected(client, two_tenants) -> None:
     )
     r = client.get("/analytics/kpis", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401
+
+
+def test_kpi_views_respect_rls(two_tenants, products) -> None:
+    """Views are security_invoker: a tenant sees only its own rows through every KPI view."""
+    from app.db import tenant_session
+
+    for view in (
+        "v_product_kpis",
+        "v_customer_rfm",
+        "v_supplier_performance",
+        "v_inventory_latest",
+        "v_daily_sales",
+    ):
+        with tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
+            tids = {r[0] for r in db.execute(text(f"SELECT DISTINCT tenant_id FROM {view}")).all()}
+        assert tids <= {two_tenants["alpha"]["tenant_id"]}, view
