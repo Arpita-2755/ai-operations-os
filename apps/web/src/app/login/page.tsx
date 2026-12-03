@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { TAGLINE, Wordmark } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme";
 import { useAuth } from "@/lib/auth";
 
 const DEMO_PASSWORD = "Demo@2026!";
@@ -93,9 +94,15 @@ export default function LoginPage() {
           >
             <ArrowLeft className="h-4 w-4" /> Back to home
           </Link>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h2>
+            <ThemeToggle />
+          </div>
           <p className="mt-1 text-sm text-slate-500">
-            Accounts are created by your organisation&apos;s administrator.
+            Accounts are created by your organisation&apos;s administrator. New to Kriyora?{" "}
+            <Link href="/#access" className="font-medium text-indigo-700 hover:underline">
+              Request access for your company
+            </Link>
           </p>
 
           <form onSubmit={submit} className="mt-8 space-y-4" aria-label="Sign in">

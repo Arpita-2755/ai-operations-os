@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Wordmark } from "@/components/brand";
 import { ICONS } from "@/components/icons";
+import { ThemeToggle } from "@/components/theme";
 import { Badge, Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { NAV } from "@/lib/nav";
@@ -145,6 +146,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             {me.is_demo ? <Badge tone="amber">Synthetic demo data</Badge> : null}
             <Badge tone="indigo">{ROLE_LABEL[me.role]}</Badge>
+            <ThemeToggle />
           </div>
         </header>
         <main id="main" className="mx-auto max-w-7xl p-4 sm:p-8">

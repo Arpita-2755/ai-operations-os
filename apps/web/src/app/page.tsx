@@ -1,11 +1,13 @@
 import {
   ArrowRight,
   Bot,
+  Building2,
   Boxes,
   CheckCircle2,
   Eye,
   FileText,
   LayoutDashboard,
+  Mail,
   ListChecks,
   Lock,
   ShieldCheck,
@@ -21,6 +23,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PRODUCT, TAGLINE, Wordmark } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme";
 
 export const metadata: Metadata = {
   title: `${PRODUCT} — AI operations intelligence for SME manufacturers & distributors`,
@@ -93,6 +96,48 @@ const STEPS = [
   },
 ];
 
+export const CONTACT_EMAIL = "arpitamishra2755@gmail.com";
+const MAILTO =
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Kriyora access request")}&body=` +
+  encodeURIComponent(
+    [
+      "Hello Kriyora team,",
+      "",
+      "We would like to use Kriyora for our company.",
+      "",
+      "Company name:",
+      "Industry (manufacturing / distribution / other):",
+      "Approximate number of employees:",
+      "Where our data lives today (Excel, Tally/ERP export, other):",
+      "Contact person and phone:",
+      "",
+      "Thank you.",
+    ].join("\n"),
+  );
+
+const ONBOARD = [
+  {
+    n: "1",
+    title: "Tell us about your company",
+    text: "Email us with your company name, industry and where your data lives today.",
+  },
+  {
+    n: "2",
+    title: "We create your workspace",
+    text: "We set up a private, isolated Kriyora workspace for your company and an Owner account for you.",
+  },
+  {
+    n: "3",
+    title: "Invite your team",
+    text: "Add your operations, sales and admin colleagues with the right role for each person.",
+  },
+  {
+    n: "4",
+    title: "Upload and go",
+    text: "Upload your sales, stock and supplier files. Forecasts, risks and actions appear after the first run.",
+  },
+];
+
 const SHOTS: [string, string][] = [
   [
     "/landing/actions.webp",
@@ -149,19 +194,25 @@ export default function Landing() {
             <a href="#demo" className="hover:text-slate-900">
               Demo
             </a>
+            <a href="#access" className="hover:text-slate-900">
+              Get access
+            </a>
           </nav>
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            Sign in <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            >
+              Sign in <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </header>
 
       {/* hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,#e0e7ff_0%,transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,#e0e7ff_0%,transparent_70%)] dark:bg-[radial-gradient(60%_50%_at_50%_0%,rgba(99,102,241,0.25)_0%,transparent_70%)]" />
         <div className="mx-auto max-w-7xl px-6 pb-16 pt-20 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
             <Sparkles className="h-3.5 w-3.5" /> AI operations intelligence for SME manufacturers &amp;
@@ -333,6 +384,49 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* access / contact */}
+      <section id="access" className="mx-auto max-w-7xl px-6 pb-20">
+        <div className="grid gap-10 rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 lg:grid-cols-2">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              <Building2 className="h-3.5 w-3.5" /> For SME manufacturers &amp; distributors
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+              Bring {PRODUCT} to your company
+            </h2>
+            <p className="mt-3 text-slate-600">
+              {PRODUCT} is set up for each company privately — there is no public sign-up, so your data is
+              never mixed with anyone else&apos;s. Write to us and we will create your workspace.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href={MAILTO}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:opacity-95"
+              >
+                <Mail className="h-4 w-4" /> Request access
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="text-sm font-medium text-indigo-700 hover:underline"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+          </div>
+          <ol className="grid gap-4 sm:grid-cols-2">
+            {ONBOARD.map((o) => (
+              <li key={o.n} className="rounded-2xl border border-slate-200 p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">
+                  {o.n}
+                </span>
+                <h3 className="mt-3 font-semibold text-slate-900">{o.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-slate-600">{o.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {/* footer */}
       <footer className="border-t border-slate-200">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 text-sm text-slate-500 md:flex-row md:items-start md:justify-between">
@@ -346,7 +440,11 @@ export default function Landing() {
             </p>
           </div>
           <div>
-            <p className="font-medium text-slate-700">Team</p>
+            <p className="font-medium text-slate-700">Contact</p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-2 block text-indigo-700 hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+            <p className="mt-5 font-medium text-slate-700">Team</p>
             <p className="mt-2">Arpita Mishra — Lead, AI/ML</p>
             <p>Ajatshatru Singh — Full-Stack</p>
             <p>Dhiraj Gupta — Data Science</p>
