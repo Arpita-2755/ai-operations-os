@@ -3,6 +3,8 @@
 [![ci](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/ci.yml/badge.svg)](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/ci.yml)
 [![deploy](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/deploy.yml/badge.svg)](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/deploy.yml)
 
+> The GitHub repository is private: the CI/deploy badges and repository links are visible to collaborators only; the live demo URLs below are public.
+
 **AI-powered operational intelligence platform for SME manufacturers and distributors** — Capstone project
 (CSE339, group K4GC0307, Lovely Professional University). It ingests messy CSV/Excel/PDF business data and turns it into
 dashboards, demand forecasts, stockout / customer-churn / supplier-delay risk, anomaly alerts, an explainable Action Center
