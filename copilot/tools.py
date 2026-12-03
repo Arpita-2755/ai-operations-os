@@ -203,9 +203,22 @@ def get_inventory(ctx: ToolContext, a: InventoryArgs) -> dict[str, Any]:
         }
         for r in rows
     ]
+    totals = {
+        "total_skus": ctx.db.execute(text("SELECT count(*) FROM predictions WHERE kind='stockout'")).scalar(),
+        "total_skus_high_risk_ge_50pct": ctx.db.execute(
+            text("SELECT count(*) FROM predictions WHERE kind='stockout' AND value >= 0.5")
+        ).scalar(),
+        "total_skus_excess_stock": ctx.db.execute(
+            text(
+                "SELECT count(*) FROM predictions WHERE kind='stockout' AND (supporting->>'excess_stock')::boolean"
+            )
+        ).scalar(),
+    }
     return {
         "items": items,
         "count": len(items),
+        "totals": totals,
+        "note": "items is a truncated top list; use totals for counts",
         "summary": f"{len(items)} SKU(s) returned"
         + (f"; highest risk {items[0]['sku']} at {items[0]['stockout_risk']:.0%}" if items else ""),
     }
@@ -238,7 +251,21 @@ def get_customer_risk(ctx: ToolContext, a: CustomerRiskArgs) -> dict[str, Any]:
         }
         for r in rows
     ]
-    return {"items": items, "count": len(items), "summary": f"{len(items)} customer(s) returned"}
+    totals = {
+        "total_customers_scored": ctx.db.execute(
+            text("SELECT count(*) FROM predictions WHERE kind='churn'")
+        ).scalar(),
+        "total_customers_high_risk": ctx.db.execute(
+            text("SELECT count(*) FROM predictions WHERE kind='churn' AND label='high'")
+        ).scalar(),
+    }
+    return {
+        "items": items,
+        "count": len(items),
+        "totals": totals,
+        "note": "items is a truncated top list; use totals for counts",
+        "summary": f"{len(items)} customer(s) returned",
+    }
 
 
 def forecast_demand(ctx: ToolContext, a: ForecastArgs) -> dict[str, Any]:
@@ -313,9 +340,19 @@ def get_supplier_risk(ctx: ToolContext, a: SupplierArgs) -> dict[str, Any]:
                 "data_as_of": str(r[6].date()),
             }
         )
+    t = ctx.db.execute(
+        text("""SELECT count(*), count(*) FILTER (WHERE label IN ('high','overdue')),
+                count(*) FILTER (WHERE label='overdue') FROM predictions WHERE kind='supplier_delay'""")
+    ).one()
     return {
         "items": items,
         "count": len(items),
+        "totals": {
+            "open_pos_all_suppliers": t[0],
+            "open_pos_high_risk_or_overdue": t[1],
+            "open_pos_overdue": t[2],
+        },
+        "note": "items is a truncated list; use totals for counts across all suppliers",
         "summary": f"{len(items)} supplier(s), lowest reliability first",
     }
 
@@ -368,7 +405,13 @@ def get_action_items(ctx: ToolContext, a: ActionArgs) -> dict[str, Any]:
         }
         for r in rows
     ]
-    return {"items": items, "open_by_kind": counts, "summary": f"{sum(counts.values())} open actions"}
+    return {
+        "items": items,
+        "open_by_kind": counts,
+        "total_open_actions": sum(counts.values()),
+        "note": "items is a truncated top list; use total_open_actions / open_by_kind for counts",
+        "summary": f"{sum(counts.values())} open actions",
+    }
 
 
 def generate_report(ctx: ToolContext, a: ReportArgs) -> dict[str, Any]:
