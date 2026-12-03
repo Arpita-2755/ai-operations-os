@@ -5,7 +5,10 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={clsx("rounded-xl border border-slate-200 bg-white p-5 shadow-sm", className)}
+      className={clsx(
+        "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.03]",
+        className,
+      )}
       {...props}
     />
   );
@@ -22,7 +25,8 @@ export function CardTitle({ children, hint }: { children: ReactNode; hint?: stri
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-indigo-600",
+  primary:
+    "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-sm shadow-indigo-500/20 hover:from-indigo-700 hover:to-indigo-600 focus-visible:outline-indigo-600",
   secondary:
     "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:outline-slate-500",
   danger: "bg-rose-600 text-white hover:bg-rose-700 focus-visible:outline-rose-600",
@@ -37,7 +41,7 @@ export function Button({
   return (
     <button
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition",
+        "inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition",
         "focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
         VARIANTS[variant],
         className,
@@ -78,7 +82,7 @@ export function Stat({
   return (
     <Card>
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+      <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
       {sub ? (
         <div className="mt-1 text-xs">
           {tone ? <Badge tone={tone}>{sub}</Badge> : <span className="text-slate-500">{sub}</span>}

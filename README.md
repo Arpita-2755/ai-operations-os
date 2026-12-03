@@ -1,4 +1,6 @@
-# AI Operations OS
+# Kriyora — AI Operations OS
+
+> *From scattered data to the right next move.* (Kriyora, from the Sanskrit *kriyā*, "action")
 
 [![ci](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/ci.yml/badge.svg)](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/ci.yml)
 [![deploy](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/deploy.yml/badge.svg)](https://github.com/Arpita-2755/ai-operations-os/actions/workflows/deploy.yml)

@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "./globals.css";
 import { Providers } from "./providers";
 
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+
 export const metadata: Metadata = {
-  title: "AI Operations OS",
+  title: "Kriyora — AI operations intelligence",
   description:
-    "AI-powered operational intelligence for SMEs (capstone project K4GC0307). Demo data is synthetic.",
+    "Kriyora (AI Operations OS): forecasts, risk alerts, an explained Action Center and a cited AI copilot for SME manufacturers and distributors. Demo data is synthetic.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>
