@@ -47,3 +47,11 @@ Thumbs.db
 .autosave.pid
 .autosave.log
 .deploy/
+
+# --- private: kept only on the team's machines (not shared on GitHub) ---
+docs/
+inputs/
+PROJECT_CONFIG.yaml
+CLAUDE.md
+AGENTS.md
+.claude/
