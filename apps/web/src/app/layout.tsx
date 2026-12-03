@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "./globals.css";
@@ -8,6 +8,7 @@ import { THEME_SCRIPT } from "@/components/theme";
 import { Providers } from "./providers";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap", variable: "--font-instrument" });
 
 export const metadata: Metadata = {
   title: "Kriyora — AI operations intelligence",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

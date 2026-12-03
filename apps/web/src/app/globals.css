@@ -5,6 +5,7 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 }
 
 :root {
@@ -138,4 +139,16 @@ body {
 }
 .dark .recharts-legend-item-text {
   color: #cbd5e1 !important;
+}
+
+/* landing: subtle dot grid + fade mask */
+.dot-grid {
+  background-image: radial-gradient(rgb(15 23 42 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.dark .dot-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+}
+.fade-b {
+  mask-image: linear-gradient(to bottom, black 70%, transparent);
 }
