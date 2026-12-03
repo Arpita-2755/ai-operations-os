@@ -31,6 +31,25 @@ Demo logins (synthetic tenants, password `Demo@2026!` for all):
 Development was carried out with an AI coding agent (Claude Code) under the team's direction; see the report's
 AI-assistance disclosure (Appendix K).
 
+## Screenshots (live app, synthetic demo tenant)
+| Dashboard | Copilot with tool trace | Action Center |
+|---|---|---|
+| ![](docs/report/screenshots/01_dashboard.png) | ![](docs/report/screenshots/02_copilot_answer_trace.png) | ![](docs/report/screenshots/03_action_center.png) |
+
+## Headline measured results (all from `results/`, synthetic benchmark unless stated)
+| Area | Result | File |
+|---|---|---|
+| Tenant isolation | 12/12 cross-tenant attacks blocked (RLS + non-bypass role) | `tests/api/test_tenant_isolation.py` |
+| Forecasting | LightGBM WAPE 0.531 vs ETS 0.533 (DM p=0.79, not significant); real UCI data: 0.599 vs 0.601 | `forecast_evaluation.json`, `public_dataset_forecast_eval.json` |
+| Forecast intervals | 80% CQR interval coverage 79.3% (synthetic), 79.2% (real) | same |
+| Stockout risk | 14-day backtest ROC-AUC 0.763 vs 0.693 days-of-cover rule | `inventory_risk_backtest.json` |
+| Churn | LightGBM ROC-AUC 0.929, PR-AUC 0.617 (base rate 7.7%) | `churn_evaluation.json` |
+| Copilot (held-out, LLM) | tool selection 1.0, numbers 1.0, refusals 0.96 | `copilot_eval_heldout_llm.json` |
+| RAG | hit@1 0.859, hit@5 0.958, MRR 0.891 | `rag_retrieval_eval.json` |
+| Live API load smoke | 17.8 req/s, 0 errors, p50 424 ms, p95 547 ms | `load_smoke.json` |
+
+Limitations and honest findings: `docs/report` Appendix L and `docs/memory/DECISIONS.md`.
+
 ## Architecture (details: `docs/architecture/`)
 Next.js (Vercel) → FastAPI (Vercel Python runtime) → Neon Postgres 18 + pgvector with Row-Level Security · Groq LLM
 (OpenAI-compatible) with deterministic fallback · ML batch jobs (LightGBM, scikit-learn, statsmodels) write an explainable
