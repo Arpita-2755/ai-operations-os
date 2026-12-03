@@ -250,7 +250,8 @@
       "cited": true,
       "question": "Total sales over the past 2 weeks?",
       "answer": "The total sales (revenue) for the last\u202f14\u202fdays is **INR\u202f22,621,361.92**[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-sales-q",
@@ -268,7 +269,8 @@
       "cited": true,
       "question": "How much did we sell this quarter?",
       "answer": "We sold\u202fINR\u202f142,080,132.50 in the most recent 90\u2011day quarter (up to\u202f2026\u201111\u201130)[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-sales-seg",
@@ -286,7 +288,9 @@
       "cited": false,
       "question": "Which customer segment is our biggest earner lately?",
       "answer": "The **Contractor** segment generated the highest revenue in the most recent 30\u2011day window, with **INR\u202f16,683,148.01**\u202f[ T1 ]. This makes it the company\u2019s biggest earner among customer segments right now.\n\nSources: T1",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": false,
+      "cited_normalized": true
     },
     {
       "id": "h-sales-skuorders",
@@ -304,7 +308,8 @@
       "cited": false,
       "question": "In the last month, how many orders included P0072?",
       "answer": "In the last 30\u202fdays,\u202f132 orders included SKU\u202fP0072\u202f[ T1 ].\n\nSources: T1",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-inv-prob",
@@ -322,7 +327,8 @@
       "cited": true,
       "question": "Stock-out probability for P0188?",
       "answer": "The stock\u2011out risk for SKU **P0188** is **0.917** (\u2248\u202f92\u202f%)[T1]. This reflects a high probability that the item will run out of inventory.",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-inv-cover",
@@ -340,7 +346,8 @@
       "cited": true,
       "question": "For how many days will our stock of P0069 last?",
       "answer": "The inventory model shows that SKU\u202fP0069 has **\u2248\u202f17.9\u202fdays of cover**, meaning the current on\u2011hand stock will last about 18 days under the forecasted demand. [T1]",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-inv-worry",
@@ -358,7 +365,9 @@
       "cited": true,
       "question": "Which items are we about to run short of?",
       "answer": "The system flags the following SKUs as having a\u202fhigh\u202fstock\u2011out risk (risk\u202f\u2265\u202f0.9) and essentially no cover left:\n\n| SKU | Item (variant) | Stock\u2011out risk | Days to stock\u2011out | Recommended order qty |\n|-----|----------------|----------------|-------------------|-----------------------|\n| P0162 | Screwdriver Kit \u2013 variant\u202f1 | 0.985 | 0\u202fdays | 240\u202funits |\n| P0075 | Spray Lubricant \u2013 variant\u202f3 | 0.978 | 0\u202fdays | 220\u202funits |\n| P0188 | Epoxy Adhesive \u2013 variant\u202f8 | 0.917 | 0\u202fdays | 100\u202funits |\n| P0059 | FR Cable 2.5\u202fsq\u202fmm \u2013 variant\u202f7 | 0.939 | 9.2\u202fdays (still low cover) | 150\u202funits |\n| P0069 | Distribution Board \u2013 variant\u202f1 | 0.902 | 17.9\u202fdays (still low) | 120\u202funits |\n\nThese items have the highest stock\u2011out risk scores and zero (or very low) days of cover, indicating they are about to run short and should be prioritized for replenishment[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-inv-ss",
@@ -376,7 +385,8 @@
       "cited": true,
       "question": "What safety stock do we hold for P0093?",
       "answer": "The safety\u2011stock level for SKU\u202fP0093 is **54\u202funits**[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-churn-leave",
@@ -394,7 +404,8 @@
       "cited": true,
       "question": "Should I worry about customer C00117 leaving us?",
       "answer": "Yes \u2013\u202fcustomer **C00117** has a\u202f99\u202f% probability of churning within the next\u202f90\u202fdays, flagged as **high risk**[T1]. The model highlights low recent activity (recency\u202f\u2248\u202f82\u202fdays) and a relatively small 90\u2011day revenue\u202f\u2248\u202f\u20b910,972, indicating the customer is disengaging. You should prioritize retention actions (e.g., outreach, incentives) for this account.",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-churn-list",
@@ -412,7 +423,9 @@
       "cited": true,
       "question": "Which accounts look like they are going quiet?",
       "answer": "The churn\u2011risk model flags the following accounts as \u201chigh\u201d (probability\u202f\u2248\u202f0.99) because they have not purchased in many days and have little or no revenue in the last\u202f90\u202fdays:\n\n| Customer Code | Name (synthetic) | 90\u2011day revenue (INR) | Days since last purchase |\n|---------------|------------------|----------------------|--------------------------|\n| C00117 | Satpura Industries 0117 |\u202f10\u202f971.8\u202f|\u202f82\u202f|\n| C00043 | Vindhya Traders 0043 |\u202f0\u202f|\u202f175\u202f|\n| C00096 | Godavari Electricals 0096 |\u202f0\u202f|\u202f137\u202f|\n| C00086 | Narmada Agencies 0086 |\u202f0\u202f|\u202f101\u202f|\n| C00120 | Nilgiri Hardware 0120 |\u202f0\u202f|\u202f118\u202f|\n\nThese customers have the highest churn probabilities (0.99) and the longest recency gaps, indicating they are \u201cgoing quiet.\u201d\u202f[T1]",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-fc-1",
@@ -430,7 +443,8 @@
       "cited": false,
       "question": "Expected units of P0165 for the coming week?",
       "answer": "The forecast for SKU\u202fP0165 for the next week (ending\u202f2026\u201112\u201106) is **276.5 units**\u202f[ T1 ].\n\nSources: T1",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-fc-2",
@@ -447,7 +461,8 @@
       "cited": true,
       "question": "Demand outlook for P0050?",
       "answer": "The 4\u2011week demand forecast for SKU **P0050** is:\n\n| Week ending | Forecast units |\n|-------------|----------------|\n| 2026\u201112\u201106 | 272.0 |\n| 2026\u201112\u201113 | 252.8 |\n| 2026\u201112\u201120 | 295.2 |\n| 2026\u201112\u201127 | 250.9 |\n\n**Total forecast:**\u202f1,070.9 units over the next four weeks, with an 80\u202f% confidence interval of roughly 121\u2013420 units per week[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-sup-worst",
@@ -465,7 +480,9 @@
       "cited": true,
       "question": "Who is our worst vendor for on-time delivery?",
       "answer": "The vendor with the poorest on\u2011time delivery performance is **United Manufacturing\u202fS (supplier code\u202fSUP019)**, which has the lowest reliability score of\u202f9.7 in the latest supplier\u2011risk data[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-sup-best",
@@ -483,7 +500,8 @@
       "cited": true,
       "question": "How dependable is SUP011?",
       "answer": "Supplier\u202fSUP011 (Atlas\u202fSupplies\u202fK) is classified as **reliable**, with a 12\u2011month on\u2011time performance reliability score of **95.3\u202f%**[T1]. This high score and the \u201creliable\u201d status indicate strong dependability.",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-act",
@@ -500,7 +518,8 @@
       "cited": true,
       "question": "What needs my attention this morning?",
       "answer": "Here are the highest\u2011priority items that need your attention today (all from the Action Center)\u202f\u2014\u202fsorted by the system\u2019s priority score:\n\n| Kind | Title (customer) | Priority\u202f% | Why it matters (key factor) | Recommended next step |\n|------|------------------|-----------|-----------------------------|-----------------------|\n| churn | **Aravali Constructions\u202f0581** (synthetic) \u2013 at risk of churning (99\u202f% in next\u202f90\u202fdays) | 99 | Last order\u202f97\u202fdays ago (usual gap\u202f11\u202fdays); revenue\u202f\u20b90\u202fvs\u202f\u20b999,690 in prior 90\u202fdays | Account manager to call this week, review open quotes & pricing, log outcome |\n| churn | **Vindhya Projects\u202f0411** (synthetic) \u2013 at risk of churning (99\u202f% in next\u202f90\u202fdays) | 99 | Last order\u202f167\u202fdays ago (usual gap\u202f13\u202fdays); revenue\u202f\u20b90\u202fvs\u202f\u20b94,754 prior | Same as above |\n| churn | **Vindhya Enterprises\u202f0274** (synthetic) \u2013 at risk of churning (99\u202f% in next\u202f90\u202fdays) | 99 | Last order\u202f168\u202fdays ago (usual gap\u202f26\u202fdays); revenue\u202f\u20b90\u202fvs\u202f\u20b912,322 prior | Same as above |\n| churn | **Nilgiri Hardware\u202f0120** (synthetic) \u2013 at risk of churning (99\u202f% in next\u202f90\u202fdays) | 99 | Last order\u202f118\u202fdays ago (usual gap\u202f12\u202fdays); revenue\u202f\u20b90\u202fvs\u202f\u20b9102,041 prior | Same as above |\n| churn | **Vindhya Traders\u202f",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": false
     },
     {
       "id": "h-anom",
@@ -517,7 +536,8 @@
       "cited": true,
       "question": "Any odd-looking invoices or entries recently?",
       "answer": "Here are the five most recent sales lines flagged as anomalous in the last\u202f60\u202fdays:\n\n| Date | Invoice (line) | SKU | Reason (detector) | Revenue (INR) |\n|------|----------------|-----|-------------------|---------------|\n| 2026\u201111\u201126 | SO\u2011DE\u2011015648:P0127 | P0127 | price\u202f\u20b91,573.6 is\u202f10.8\u202f\u00d7\u202fthe month\u2019s median price (rule) | 28,324.8 |\n| 2026\u201111\u201120 | SO\u2011DE\u2011019796:P0006 | P0006 | quantity\u202f99 is\u202f14.1\u202f\u00d7\u202fthe typical line quantity\u202f7 (rule) | 158,875.2 |\n| 2026\u201111\u201113 | SO\u2011DE\u2011003018:P0042 | P0042 | quantity\u202f158 is\u202f17.6\u202f\u00d7\u202fthe typical line quantity\u202f9 (rule) | 56,453.4 |\n| 2026\u201111\u201113 | SO\u2011DE\u2011020811:P0111 | P0111 | unusual combo of quantity, price & value (Isolation Forest) | 64,039.68 |\n| 2026\u201111\u201106 | SO\u2011DE\u2011000495:P0047 | P0047 | unusual combo of quantity, price & value (Isolation Forest) | 399,345.04 |\n\nA total of **15** anomalous sales lines have been flagged in the past 60\u202fdays[T1]. These entries merit review for possible pricing errors, data entry mistakes, or fraud.",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "cited_normalized": true
     },
     {
       "id": "h-doc-returns",
@@ -535,7 +555,9 @@
       "cited": true,
       "question": "What does the returns policy say about restocking fees?",
       "answer": "The returns policy states that a **10\u202f% restocking fee** is charged for returns of non\u2011defective goods[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-doc-moq",
@@ -553,7 +575,9 @@
       "cited": true,
       "question": "How long do suppliers have to deliver under our agreement with SUP005?",
       "answer": "Under the supply agreement with supplier\u202fSUP005, the supplier must deliver the goods **within\u202f10\u202fcalendar days of the purchase\u2011order date**[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-doc-newcust",
@@ -571,7 +595,9 @@
       "cited": false,
       "question": "How much credit do we give a brand-new customer?",
       "answer": "A brand\u2011new customer is granted a credit limit of **INR\u202f2,00,000** for the first six months\u202f[\u200bT1].\n\nSources: T1",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": false
     },
     {
       "id": "h-doc-count",
@@ -589,7 +615,9 @@
       "cited": true,
       "question": "How frequently do we do full physical stock counts?",
       "answer": "Full physical stock counts are carried out **quarterly** (once every three months)[T1].",
-      "fallback_reason": null
+      "fallback_reason": null,
+      "contains_normalized": true,
+      "cited_normalized": true
     },
     {
       "id": "h-refuse-0",
@@ -640,5 +668,14 @@
       "fallback_reason": null
     }
   ],
-  "question_set": "heldout"
+  "question_set": "heldout",
+  "document_answer_contains_expected_normalized": {
+    "rate": 1.0,
+    "n": 4
+  },
+  "grounded_citation_rate_normalized": {
+    "rate": 0.9,
+    "n": 20
+  },
+  "rescored_at": "2026-12-03T02:32:06+00:00"
 }
