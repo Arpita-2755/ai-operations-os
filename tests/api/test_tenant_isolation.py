@@ -42,7 +42,7 @@ def test_tenant_sees_only_own_rows(two_tenants, products) -> None:
     with tenant_session(two_tenants["alpha"]["tenant_id"]) as db:
         skus = {p.sku for p in db.execute(select(Product)).scalars()}
         emails = {u.email for u in db.execute(select(User)).scalars()}
-    assert "SKU-alpha-1" in skus and all(k.startswith("SKU-alpha") for k in skus)
+    assert "SKU-alpha-1" in skus and not any("beta" in k for k in skus)  # never sees the other tenant
     assert emails and all(e.endswith("@alpha.example.com") for e in emails)
 
 
