@@ -274,8 +274,8 @@ export default function Landing() {
 
       {/* product: bento */}
       <section id="product" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
-        <p className="text-sm font-medium text-indigo-600">Product</p>
-        <h2 className="mt-2 max-w-2xl text-4xl font-semibold tracking-[-0.03em] text-slate-900">
+        <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Product</p>
+        <h2 className="mt-2 max-w-3xl text-4xl font-semibold tracking-[-0.03em] text-slate-900">
           An intelligence layer on the data{" "}
           <span className="font-serif font-normal italic">you already have.</span>
         </h2>
@@ -332,7 +332,7 @@ export default function Landing() {
       {/* how it works */}
       <section id="how" className="scroll-mt-20 border-y border-slate-200 bg-slate-50">
         <div className="mx-auto max-w-6xl px-6 py-24">
-          <p className="text-sm font-medium text-indigo-600">How it works</p>
+          <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">How it works</p>
           <h2 className="mt-2 text-4xl font-semibold tracking-[-0.03em] text-slate-900">
             Four steps. <span className="font-serif font-normal italic">One loop.</span>
           </h2>
@@ -352,7 +352,7 @@ export default function Landing() {
       <section id="trust" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <p className="text-sm font-medium text-indigo-600">Trust</p>
+            <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Trust</p>
             <h2 className="mt-2 text-4xl font-semibold tracking-[-0.03em] text-slate-900">
               Built to be <span className="font-serif font-normal italic">believed.</span>
             </h2>
@@ -389,7 +389,7 @@ export default function Landing() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={MAILTO}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-slate-900 transition hover:bg-slate-200"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#fff] px-6 py-3 text-sm font-medium text-[#0f172a] transition hover:bg-slate-200"
                 >
                   <Mail className="h-4 w-4" /> Request access
                 </a>
