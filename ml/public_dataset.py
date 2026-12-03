@@ -27,9 +27,17 @@ TOP_N = 200
 def load(xlsx: Path) -> TenantFrames:
     sheets = pd.read_excel(xlsx, sheet_name=None, dtype={"Invoice": str, "StockCode": str})
     df = pd.concat(sheets.values(), ignore_index=True)
-    df = df.rename(columns={"Customer ID": "customer_code", "InvoiceDate": "order_date", "StockCode": "sku",
-                            "Quantity": "quantity", "Price": "unit_price", "Invoice": "order_no",
-                            "Description": "name"})
+    df = df.rename(
+        columns={
+            "Customer ID": "customer_code",
+            "InvoiceDate": "order_date",
+            "StockCode": "sku",
+            "Quantity": "quantity",
+            "Price": "unit_price",
+            "Invoice": "order_no",
+            "Description": "name",
+        }
+    )
     n_raw = len(df)
     df = df[~df.order_no.str.startswith("C", na=False)]  # cancellations
     df = df[(df.quantity > 0) & (df.unit_price > 0)].dropna(subset=["sku"])
@@ -40,7 +48,9 @@ def load(xlsx: Path) -> TenantFrames:
     df["promo"] = False
     top = df.groupby("sku").quantity.sum().nlargest(TOP_N).index
     df = df[df.sku.isin(top)]
-    products = df.groupby("sku").agg(name=("name", "first"), unit_price=("unit_price", "median")).reset_index()
+    products = (
+        df.groupby("sku").agg(name=("name", "first"), unit_price=("unit_price", "median")).reset_index()
+    )
     products["category"] = "retail"
     products["unit_cost"] = products.unit_price * 0.6
     products["supplier_code"] = None
@@ -50,13 +60,23 @@ def load(xlsx: Path) -> TenantFrames:
     customers["segment"] = "retail"
     customers["region"] = "UK"
     customers["since"] = pd.NaT
-    load.stats = {"raw_rows": n_raw, "clean_rows_top_products": len(df),  # type: ignore[attr-defined]
-                  "date_range": [str(df.order_date.min().date()), str(df.order_date.max().date())]}
-    return TenantFrames(products=products, customers=customers, suppliers=pd.DataFrame(columns=["code"]),
-                        sales=df[["order_no", "order_date", "customer_code", "sku", "quantity", "unit_price", "revenue",
-                                  "promo"]].reset_index(drop=True),
-                        inventory=pd.DataFrame(columns=["sku", "snapshot_date", "on_hand", "on_order"]),
-                        purchase_orders=pd.DataFrame(), as_of=df.order_date.max(), source="uci_online_retail_ii")
+    load.stats = {
+        "raw_rows": n_raw,
+        "clean_rows_top_products": len(df),  # type: ignore[attr-defined]
+        "date_range": [str(df.order_date.min().date()), str(df.order_date.max().date())],
+    }
+    return TenantFrames(
+        products=products,
+        customers=customers,
+        suppliers=pd.DataFrame(columns=["code"]),
+        sales=df[
+            ["order_no", "order_date", "customer_code", "sku", "quantity", "unit_price", "revenue", "promo"]
+        ].reset_index(drop=True),
+        inventory=pd.DataFrame(columns=["sku", "snapshot_date", "on_hand", "on_order"]),
+        purchase_orders=pd.DataFrame(),
+        as_of=df.order_date.max(),
+        source="uci_online_retail_ii",
+    )
 
 
 def main() -> None:
@@ -71,16 +91,40 @@ def main() -> None:
     r.pop("_predictions")
     res = {
         "dataset": "UCI Online Retail II (real UK online retailer transactions 2009-2011)",
-        "license": "CC BY 4.0", "doi": "10.24432/C5CG6D", "file_sha256": sha,
+        "license": "CC BY 4.0",
+        "doi": "10.24432/C5CG6D",
+        "file_sha256": sha,
         "preprocessing": "removed cancellations, non-positive qty/price and non-product codes; top 200 products by "
-                         "units; weekly (Mon-Sun) units", **load.stats,  # type: ignore[attr-defined]
-        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"), "script": "python -m ml.public_dataset", **r,
+        "units; weekly (Mon-Sun) units",
+        **load.stats,  # type: ignore[attr-defined]
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "script": "python -m ml.public_dataset",
+        **r,
     }
-    (ROOT / "results/public_dataset_forecast_eval.json").write_text(json.dumps(res, indent=2, default=str),
-                                                                    encoding="utf-8")
-    print(json.dumps({k: res[k] for k in ("raw_rows", "clean_rows_top_products", "date_range", "best_baseline",
-                                          "lightgbm_vs_best_baseline_wape_improvement_pct", "interval")}, default=str))
-    print({k: round(v["WAPE"], 4) for k, v in res["metrics"].items()}, "DM p", round(res["diebold_mariano"]["p_value"], 3))
+    (ROOT / "results/public_dataset_forecast_eval.json").write_text(
+        json.dumps(res, indent=2, default=str), encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                k: res[k]
+                for k in (
+                    "raw_rows",
+                    "clean_rows_top_products",
+                    "date_range",
+                    "best_baseline",
+                    "lightgbm_vs_best_baseline_wape_improvement_pct",
+                    "interval",
+                )
+            },
+            default=str,
+        )
+    )
+    print(
+        {k: round(v["WAPE"], 4) for k, v in res["metrics"].items()},
+        "DM p",
+        round(res["diebold_mariano"]["p_value"], 3),
+    )
 
 
 if __name__ == "__main__":
